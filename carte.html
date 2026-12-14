@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="Explorez le Maroc avec une carte interactive : villes, paysages et lieux à découvrir.">
+	<meta name="theme-color" content="#355747">
+	<title>Carte interactive du Maroc — Maroc, mémoire vivante</title>
+	<link rel="stylesheet" href="assistant.css">
+	<script src="assistant.js" defer></script>
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+	<style>
+		:root{--red:#a9362b;--red-dark:#79251f;--green:#355747;--green-dark:#263f34;--gold:#c99a48;--cream:#f7f1e5;--paper:#fffdf8;--ink:#29261f;--muted:#665f55;--line:#e6dccb;--serif:Georgia,"Times New Roman",serif;--sans:"Trebuchet MS",Arial,sans-serif}
+		*{box-sizing:border-box}
+		html{scroll-behavior:smooth}
+		body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 var(--sans)}
+		a{color:inherit}
+		a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+		.skip-link{position:absolute;z-index:20;top:8px;left:8px;padding:10px 14px;background:#fff;color:var(--green-dark);transform:translateY(-150%)}
+		.skip-link:focus{transform:translateY(0)}
+		.topline{height:5px;background:linear-gradient(90deg,var(--green) 0 33%,var(--cream) 33% 66%,var(--red) 66%)}
+		header{position:sticky;top:0;z-index:10;background:rgba(255,253,248,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+		.nav-wrap,.wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+		.nav-wrap{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+		.brand{display:flex;align-items:center;gap:11px;color:var(--red-dark);font:700 1.08rem var(--serif);text-decoration:none;white-space:nowrap}
+		.brand-mark{width:35px;height:35px;flex:none;display:grid;place-items:center;border:2px solid var(--red);color:var(--red);transform:rotate(45deg)}
+		.brand-mark span{transform:rotate(-45deg)}
+		nav{display:flex;align-items:center;gap:clamp(12px,2vw,24px)}
+		nav a{font-size:.84rem;font-weight:700;text-decoration:none}
+		nav a:hover,nav a[aria-current=page]{color:var(--red)}
+		.hero{padding:48px 0 44px;background:var(--green-dark);color:#fff}
+		.eyebrow{color:#e8c67f;font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+		h1,h2,h3{font-family:var(--serif)}
+		h1{margin:10px 0 12px;font-size:clamp(2.6rem,6vw,4.6rem);font-weight:500;line-height:1.04}
+		.hero p{max-width:700px;margin:0;color:#e9e9df}
+		.explore{padding:36px 0 76px}
+		.map-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:18px}
+		.map-heading h2{margin:0;color:var(--red-dark);font-size:1.7rem;font-weight:500}
+		.map-heading p{margin:4px 0 0;color:var(--muted);font-size:.88rem}
+		.map-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:stretch}
+		.panel{min-width:0;padding:19px;background:#faf6ee;border:1px solid var(--line)}
+		.filter-form{display:grid;gap:14px}
+		.filter-form label{display:grid;gap:5px;color:var(--green-dark);font-size:.82rem;font-weight:700}
+		.filter-form input,.filter-form select{width:100%;min-height:43px;padding:9px 10px;border:1px solid #b9ae9d;border-radius:2px;background:#fff;color:var(--ink);font:inherit;font-size:.9rem}
+		.result-count{min-height:1.7em;margin:15px 0 8px;color:var(--muted);font-size:.82rem}
+		.city-list{display:grid;gap:5px;max-height:335px;overflow:auto}
+		.city-button{display:flex;width:100%;align-items:center;gap:9px;padding:8px 9px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:.87rem;text-align:left;cursor:pointer}
+		.city-button:hover{background:#e8eee8;color:var(--green-dark)}
+		.city-dot{width:10px;height:10px;flex:none;border:2px solid #fff;border-radius:50%;background:var(--red);box-shadow:0 0 0 1px var(--red)}
+		.empty-state{padding:10px 4px;color:var(--muted);font-size:.86rem}
+		#map{min-height:570px;border:1px solid var(--line);background:#e8e0d2}
+		.map-status{margin:12px 0 0;color:var(--muted);font-size:.78rem}
+		.leaflet-popup-content-wrapper{border-radius:3px}
+		.leaflet-popup-content{font-family:var(--sans);line-height:1.5}
+		.popup-title{margin:0 0 4px;color:var(--red-dark);font:700 1.12rem var(--serif)}
+		.popup-region{margin:0 0 8px;color:var(--muted);font-size:.78rem}
+		.popup-gastronomy-title{margin:10px 0 3px;color:var(--green-dark);font:700 .95rem var(--serif)}
+		.popup-food-image{display:block;width:100%;height:135px;margin:8px 0 4px;object-fit:cover}
+		.popup-credit{margin:0;color:var(--muted);font-size:.64rem}
+		.popup-link{color:var(--green-dark);font-size:.8rem;font-weight:700;text-underline-offset:2px}
+		footer{padding:25px 20px;background:#252a25;color:#e9e3d8;text-align:center;font-size:.85rem}
+		footer strong{color:#e7c67f;font-family:var(--serif)}
+		footer a{color:white}
+		@media(max-width:850px){.nav-wrap{padding:12px 0;align-items:flex-start;flex-direction:column;gap:10px}nav{width:100%;overflow-x:auto;padding:3px 0 7px}nav a{white-space:nowrap}.map-layout{grid-template-columns:1fr}.panel{order:1}#map{min-height:480px}.city-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:240px}}
+		@media(max-width:600px){.nav-wrap,.wrap{width:calc(100% - 32px)}.hero{padding:38px 0}.explore{padding:27px 0 50px}.map-heading{align-items:flex-start;flex-direction:column;gap:4px}.panel{padding:15px}#map{min-height:420px}.city-list{grid-template-columns:1fr 1fr}.brand{font-size:1rem}}
+		@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+	</style>
+</head>
+<body>
+	<a class="skip-link" href="#contenu">Aller au contenu principal</a>
+	<div class="topline" aria-hidden="true"></div>
+	<header>
+		<div class="nav-wrap">
+			<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span>✦</span></span> Maroc, mémoire vivante</a>
+			<nav aria-label="Navigation principale">
+				<a href="index.html">Accueil</a>
+				<a href="culture.html">Arts &amp; cultures</a>
+				<a href="musique.html">Musique</a>
+				<a href="villes.html">Villes à découvrir</a>
+				<a href="#contenu" aria-current="page">Carte interactive</a>
+			</nav>
+		</div>
+	</header>
+	<main id="contenu">
+		<section class="hero" aria-labelledby="page-title">
+			<div class="wrap">
+				<span class="eyebrow">Parcourir les régions et les villes</span>
+				<h1 id="page-title">Le Maroc sur la carte</h1>
+				<p>Explorez les villes et les paysages du royaume. Zoomez, déplacez la carte et sélectionnez un repère pour en savoir plus.</p>
+			</div>
+		</section>
+		<section class="wrap explore" aria-labelledby="map-title">
+			<div class="map-heading">
+				<div><h2 id="map-title">Une carte à explorer</h2><p>Choisissez une ville dans la liste ou directement sur la carte.</p></div>
+			</div>
+			<div class="map-layout">
+				<aside class="panel" aria-label="Recherche et villes">
+					<form class="filter-form" id="map-filters">
+						<label for="city-search">Rechercher une ville
+							<input id="city-search" type="search" placeholder="Ex. Fès, Agadir…" autocomplete="off">
+						</label>
+						<label for="region-filter">Filtrer par région
+							<select id="region-filter">
+								<option value="">Toutes les régions</option>
+								<option value="Nord">Nord</option>
+								<option value="Atlantique">Atlantique</option>
+								<option value="Centre">Centre</option>
+								<option value="Sud">Sud</option>
+							</select>
+						</label>
+					</form>
+					<p class="result-count" id="result-count" aria-live="polite"></p>
+					<div class="city-list" id="city-list" aria-label="Villes affichées"></div>
+				</aside>
+				<div>
+					<div id="map" role="region" aria-label="Carte interactive du Maroc"></div>
+					<p class="map-status" id="map-status" role="status">La carte et son fond OpenStreetMap nécessitent une connexion Internet.</p>
+				</div>
+			</div>
+		</section>
+	</main>
+	<footer><strong>Maroc, mémoire vivante</strong><br><a href="index.html">Retour à l’accueil</a> · Carte © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></footer>
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+	<script>
+		(() => {
+			const cities = [
+				{name:"Tanger",region:"Nord",lat:35.7595,lng:-5.8340,description:"Porte entre la Méditerranée et l’Atlantique.",dish:"Poissons à la chermoula",food:"Les poissons et fruits de mer, relevés de chermoula, reflètent la cuisine du détroit.",foodImage:"fish"},
+				{name:"Tétouan",region:"Nord",lat:35.5889,lng:-5.3626,description:"Ville méditerranéenne à l’héritage andalou.",dish:"Tajines du Nord",food:"Les tajines mijotés associent épices, légumes et produits du Rif.",foodImage:"tagine"},
+				{name:"Chefchaouen",region:"Nord",lat:35.1688,lng:-5.2636,description:"La ville bleue nichée dans les montagnes du Rif.",dish:"Cuisine du Rif",food:"Couscous, produits de montagne et huile d’olive composent une cuisine généreuse.",foodImage:"couscous",link:"villes.html#chefchaouen"},
+				{name:"Fès",region:"Nord",lat:34.0331,lng:-5.0003,description:"Une médina historique réputée pour ses savoir-faire.",dish:"Pastilla fassie",food:"Une tourte feuilletée sucrée-salée, traditionnellement garnie de volaille et d’amandes.",foodImage:"pastilla",link:"villes.html#fes"},
+				{name:"Meknès",region:"Nord",lat:33.8935,lng:-5.5473,description:"Une cité impériale au riche patrimoine architectural.",dish:"Couscous",food:"La semoule accompagnée de légumes et d’un bouillon fait partie des repas de partage.",foodImage:"couscous"},
+				{name:"Rabat",region:"Atlantique",lat:34.0209,lng:-6.8416,description:"La capitale marocaine, entre histoire et modernité.",dish:"Pastilla",food:"Cette tourte feuilletée sucrée-salée est une spécialité de nombreuses tables marocaines.",foodImage:"pastilla",link:"villes.html#rabat"},
+				{name:"Casablanca",region:"Atlantique",lat:33.5731,lng:-7.5898,description:"La grande métropole marocaine, ouverte sur l’océan.",dish:"Couscous marocain",food:"Semoule, légumes et tfaya composent l’un des plats emblématiques des repas en famille.",foodImage:"couscous"},
+				{name:"El Jadida",region:"Atlantique",lat:33.2316,lng:-8.5007,description:"Une ville côtière connue pour sa cité portugaise.",dish:"Poisson aux épices",food:"La pêche de l’Atlantique se savoure grillée ou mijotée avec tomates et épices.",foodImage:"fish"},
+				{name:"Essaouira",region:"Atlantique",lat:31.5085,lng:-9.7595,description:"Un port fortifié animé par les vents de l’Atlantique.",dish:"Poissons et sardines grillés",food:"Les produits de la pêche locale sont souvent préparés simplement, grillés et relevés de chermoula.",foodImage:"fish"},
+				{name:"Marrakech",region:"Centre",lat:31.6295,lng:-7.9811,description:"La ville ocre, ses jardins et sa médina.",dish:"Tanjia marrakchia",food:"Une préparation de viande longuement mijotée dans une jarre en terre, emblématique de Marrakech.",foodImage:"tanjia",link:"villes.html#marrakech"},
+				{name:"Béni Mellal",region:"Centre",lat:32.3373,lng:-6.3498,description:"Une ville au pied du Moyen Atlas.",dish:"Pastilla au poisson",food:"Une version salée et feuilletée, photographiée à Béni Mellal, mêle poisson et épices.",foodImage:"fishPastilla"},
+				{name:"Ouarzazate",region:"Sud",lat:30.9335,lng:-6.9370,description:"Une étape entre oasis, kasbahs et désert.",dish:"Tajines des oasis",food:"Les tajines mijotés mettent à l’honneur légumes, épices et produits des oasis.",foodImage:"tagine"},
+				{name:"Agadir",region:"Sud",lat:30.4278,lng:-9.5981,description:"Une ville balnéaire au bord de l’Atlantique.",dish:"Poisson à la chermoula",food:"Poissons et fruits de mer de l’Atlantique sont marinés aux herbes et aux épices.",foodImage:"fish"},
+				{name:"Tinghir",region:"Sud",lat:31.5147,lng:-5.5328,description:"Un point de départ pour découvrir les paysages du Todgha.",dish:"Couscous du Sud",food:"Semoule, légumes et bouillon épicé accompagnent les repas partagés dans la région.",foodImage:"couscous"},
+				{name:"Dakhla",region:"Sud",lat:23.6848,lng:-15.9570,description:"Une péninsule atlantique aux paysages côtiers singuliers.",dish:"Poissons et fruits de mer",food:"La pêche du littoral et du lagon est au cœur de nombreuses spécialités locales.",foodImage:"fish"}
+			];
+			const foodImages = {
+				couscous:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Moroccan_cuscus%2C_from_Casablanca%2C_September_2018.jpg/500px-Moroccan_cuscus%2C_from_Casablanca%2C_September_2018.jpg",alt:"Couscous marocain garni de légumes, tfaya et amandes",author:"Lmmima",page:"https://commons.wikimedia.org/wiki/File:Moroccan_cuscus,_from_Casablanca,_September_2018.jpg",license:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/"},
+				fish:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Liat_Portal_for_Foodie_Disorder_-_Moroccan_Fish_with_Chickpeas_and_Potatoes.jpg/500px-Liat_Portal_for_Foodie_Disorder_-_Moroccan_Fish_with_Chickpeas_and_Potatoes.jpg",alt:"Poisson à la marocaine accompagné de pois chiches et de pommes de terre",author:"HaJunkiyada",page:"https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Moroccan_Fish_with_Chickpeas_and_Potatoes.jpg",license:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/"},
+				fishPastilla:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Fish_pastilla%2C_Beni_Mellal%2C_Morocco.jpg/330px-Fish_pastilla%2C_Beni_Mellal%2C_Morocco.jpg",alt:"Pastilla au poisson photographiée à Béni Mellal",author:"Vassia Atanassova - Spiritia",page:"https://commons.wikimedia.org/wiki/File:Fish_pastilla,_Beni_Mellal,_Morocco.jpg",license:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/"},
+				pastilla:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Pastilla_from_Souk_Jmiaa_in_Casablanca_17.jpg/330px-Pastilla_from_Souk_Jmiaa_in_Casablanca_17.jpg",alt:"Pastilla marocaine feuilletée",author:"Mounir Neddi",page:"https://commons.wikimedia.org/wiki/File:Pastilla_from_Souk_Jmiaa_in_Casablanca_17.jpg",license:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/"},
+				tagine:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Tajine_Moroccan.jpg/500px-Tajine_Moroccan.jpg",alt:"Tajine marocain",author:"Houssain tork",page:"https://commons.wikimedia.org/wiki/File:Tajine_Moroccan.jpg",license:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/"},
+				tanjia:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Tanjia.jpg/500px-Tanjia.jpg",alt:"Tanjia, spécialité de Marrakech",author:"Marokistorique",page:"https://commons.wikimedia.org/wiki/File:Tanjia.jpg",license:"CC0 1.0",licenseUrl:"https://creativecommons.org/publicdomain/zero/1.0/"}
+			};
+			const searchInput = document.querySelector("#city-search");
+			const regionFilter = document.querySelector("#region-filter");
+			const cityList = document.querySelector("#city-list");
+			const resultCount = document.querySelector("#result-count");
+			const mapStatus = document.querySelector("#map-status");
+			let map;
+			const markerByName = new Map();
+
+			function renderCities() {
+				const query = searchInput.value.trim().toLocaleLowerCase("fr");
+				const region = regionFilter.value;
+				const filtered = cities.filter(city =>
+					city.name.toLocaleLowerCase("fr").includes(query) &&
+					(!region || city.region === region)
+				);
+				cityList.replaceChildren();
+				resultCount.textContent = `${filtered.length} ville${filtered.length === 1 ? "" : "s"} affichée${filtered.length === 1 ? "" : "s"}`;
+
+				for (const city of cities) {
+					const marker = markerByName.get(city.name);
+					if (marker) {
+						if (filtered.includes(city)) marker.addTo(map);
+						else map.removeLayer(marker);
+					}
+				}
+
+				if (filtered.length === 0) {
+					const empty = document.createElement("p");
+					empty.className = "empty-state";
+					empty.textContent = "Aucune ville ne correspond à cette recherche.";
+					cityList.append(empty);
+					return;
+				}
+
+				for (const city of filtered) {
+					const button = document.createElement("button");
+					button.type = "button";
+					button.className = "city-button";
+					button.innerHTML = '<span class="city-dot" aria-hidden="true"></span>';
+					const label = document.createElement("span");
+					label.textContent = `${city.name} · ${city.region}`;
+					button.append(label);
+					button.addEventListener("click", () => {
+						map.flyTo([city.lat, city.lng], Math.max(map.getZoom(), 9), {duration:0.6});
+						markerByName.get(city.name).openPopup();
+					});
+					cityList.append(button);
+				}
+			}
+
+			if (typeof L === "undefined") {
+				mapStatus.textContent = "La carte n’a pas pu être chargée. Vérifiez votre connexion Internet et rechargez la page.";
+				cityList.textContent = "Les repères cartographiques sont indisponibles.";
+				return;
+			}
+
+			map = L.map("map", {scrollWheelZoom:false}).setView([31.8, -7.2], 5);
+			L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+				attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+				maxZoom:19
+			}).addTo(map);
+
+			for (const city of cities) {
+				const marker = L.circleMarker([city.lat, city.lng], {
+					radius:8,
+					color:"#fffdf8",
+					weight:2,
+					fillColor:"#a9362b",
+					fillOpacity:1
+				}).addTo(map);
+				const link = city.link ? `<a class="popup-link" href="${city.link}">Découvrir la ville</a>` : "";
+				const image = foodImages[city.foodImage];
+				const credit = `Photo : <a href="${image.page}" target="_blank" rel="noopener noreferrer">${image.author}, Wikimedia Commons</a> · <a href="${image.licenseUrl}">${image.license}</a>`;
+				marker.bindPopup(`<h3 class="popup-title">${city.name}</h3><p class="popup-region">${city.region} · Maroc</p><p>${city.description}</p><h4 class="popup-gastronomy-title">À goûter : ${city.dish}</h4><p>${city.food}</p><img class="popup-food-image" src="${image.src}" alt="${image.alt}" loading="lazy"><p class="popup-credit">${credit}</p>${link}`);
+				marker.bindTooltip(city.name);
+				markerByName.set(city.name, marker);
+			}
+
+			searchInput.addEventListener("input", renderCities);
+			regionFilter.addEventListener("change", renderCities);
+			document.querySelector("#map-filters").addEventListener("submit", event => event.preventDefault());
+			renderCities();
+		})();
+	</script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="Découvrez l’histoire, les monuments, les adresses et les itinéraires de Marrakech, Fès, Rabat et Chefchaouen.">
+	<meta name="theme-color" content="#355747">
+	<title>Villes à découvrir au Maroc — Maroc, mémoire vivante</title>
+	<link rel="stylesheet" href="assistant.css">
+	<script src="assistant.js" defer></script>
+	<style>
+		:root{--red:#a9362b;--red-dark:#79251f;--green:#355747;--green-dark:#263f34;--gold:#c99a48;--cream:#f7f1e5;--paper:#fffdf8;--ink:#29261f;--muted:#665f55;--line:#e6dccb;--serif:Georgia,"Times New Roman",serif;--sans:"Trebuchet MS",Arial,sans-serif}
+		*{box-sizing:border-box}
+		html{scroll-behavior:smooth;scroll-padding-top:95px}
+		body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.7 var(--sans)}
+		a{color:inherit}
+		a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+		.skip-link{position:absolute;z-index:20;top:8px;left:8px;padding:10px 14px;background:#fff;color:var(--green-dark);transform:translateY(-150%)}
+		.skip-link:focus{transform:translateY(0)}
+		.topline{height:5px;background:linear-gradient(90deg,var(--green) 0 33%,var(--cream) 33% 66%,var(--red) 66%)}
+		header{position:sticky;top:0;z-index:10;background:rgba(255,253,248,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+		.nav-wrap{width:min(1160px,calc(100% - 40px));min-height:74px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px}
+		.brand{display:flex;align-items:center;gap:11px;max-width:100%;color:var(--red-dark);font:700 1.08rem var(--serif);text-decoration:none}
+		.brand-mark{width:35px;height:35px;flex:none;display:grid;place-items:center;border:2px solid var(--red);color:var(--red);transform:rotate(45deg)}
+		.brand-mark span{transform:rotate(-45deg)}
+		nav{display:flex;align-items:center;gap:clamp(12px,2vw,24px)}
+		nav a{font-size:.84rem;font-weight:700;text-decoration:none}
+		nav a:hover,nav a[aria-current=page]{color:var(--red)}
+		.wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+		.hero{padding:55px 0 62px;background:var(--green-dark);color:#fff}
+		.hero-grid{display:grid;grid-template-columns:1.03fr .97fr;gap:48px;align-items:center}
+		.eyebrow{color:#e8c67f;font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+		h1,h2,h3{font-family:var(--serif)}
+		h1{max-width:670px;margin:12px 0 18px;font-size:clamp(2.8rem,6vw,5.1rem);font-weight:500;line-height:1.02}
+		.hero p{max-width:590px;margin:0;color:#e9e9df;font-size:1.05rem}
+		.hero-image{position:relative;margin:0}
+		.hero-image:after{position:absolute;z-index:0;inset:14px -14px -14px 14px;border:1px solid var(--gold);content:""}
+		.hero-image img{position:relative;z-index:1;display:block;width:100%;height:370px;object-fit:cover}
+		.hero-image figcaption{position:relative;z-index:1;padding-top:8px;color:#e9e9df;font-size:.75rem}
+		.city-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:26px 0 38px}
+		.city-nav a{padding:7px 13px;border:1px solid var(--line);background:#faf6ee;color:var(--green-dark);font-size:.84rem;font-weight:700;text-decoration:none}
+		.city-nav a:hover{border-color:var(--gold)}
+		.city-section{padding:0 0 50px;scroll-margin-top:100px}
+		.city-card{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);overflow:hidden;background:#fff;border:1px solid var(--line)}
+		.city-section:nth-of-type(even) .city-card{grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr)}
+		.city-section:nth-of-type(even) .city-photo{order:2}
+		.city-photo{position:relative;min-width:0;min-height:100%;margin:0;background:var(--cream)}
+		.city-photo img{position:absolute;inset:0;width:100%;max-width:100%;height:100%;object-fit:cover}
+		.city-photo figcaption{position:absolute;right:0;bottom:0;left:0;padding:9px 13px;background:rgba(25,31,27,.82);color:white;font-size:.72rem;line-height:1.5;overflow-wrap:anywhere}
+		.city-photo figcaption a{color:#f3d795;text-underline-offset:2px}
+		.city-content{padding:clamp(22px,3.2vw,38px)}
+		.city-content h2{margin:4px 0 12px;color:var(--red-dark);font-size:clamp(2rem,4vw,2.8rem);font-weight:500;line-height:1.1}
+		.city-subtitle{margin:-4px 0 20px;color:var(--muted);font-family:var(--serif);font-size:1.05rem;font-style:italic}
+		.city-content h3{margin:22px 0 7px;color:var(--green-dark);font-size:1.23rem}
+		.city-content p{margin:0 0 12px;color:#514b43;font-size:.91rem}
+		.highlights{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+		.highlights li{padding:10px 12px;background:#faf7f0;border-left:2px solid var(--gold);font-size:.87rem}
+		.highlights strong{color:var(--red-dark)}
+		.address{margin-top:20px;padding:15px 16px;background:#e8eee8}
+		.address h3{margin:0 0 5px}
+		.address p{margin:0 0 7px}
+		.map-link{display:inline-block;color:var(--green-dark);font-size:.85rem;font-weight:700;text-underline-offset:3px}
+		.utility-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+		.utility-links a{color:var(--green-dark);font-size:.83rem;font-weight:700;text-underline-offset:3px}
+		.city-tip{margin-top:13px;padding:12px 14px;border-left:3px solid var(--red);background:var(--cream);font-size:.84rem}
+		.note{margin:0 auto 62px;padding:17px 20px;border-left:3px solid var(--gold);background:var(--cream);color:#514b43;font-size:.88rem}
+		.references{margin-bottom:70px;padding:23px 26px;background:#f5f0e6;border-top:3px solid var(--green)}
+		.references h2{margin:0 0 10px;color:var(--green-dark);font-size:1.45rem}
+		.references ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;padding-left:20px;margin:0}
+		.references li{font-size:.85rem}
+		.references a{color:var(--green-dark);font-weight:700;text-underline-offset:3px}
+		footer{padding:25px 20px;background:#252a25;color:#e9e3d8;text-align:center;font-size:.85rem}
+		footer strong{color:#e7c67f;font-family:var(--serif)}
+		footer a{color:#fff}
+		@media(max-width:850px){.nav-wrap{padding:12px 0;align-items:flex-start;flex-direction:column;gap:10px}nav{width:100%;overflow-x:auto;padding:3px 0 7px}nav a{white-space:nowrap}.hero-grid{grid-template-columns:1fr;gap:32px}.hero-image img{height:min(62vw,390px)}.city-card,.city-section:nth-of-type(even) .city-card{grid-template-columns:minmax(0,1fr)}.city-section:nth-of-type(even) .city-photo{order:0}.city-photo{min-height:310px}}
+		@media(max-width:600px){.wrap,.nav-wrap{width:calc(100% - 32px)}.hero{padding:42px 0 50px}.hero-grid{gap:26px}.hero-image img{height:260px}.hero-image:after{right:0}.city-nav{justify-content:flex-start;padding:21px 0 30px}.city-photo{min-height:245px}.city-content{padding:22px 19px}.references{padding:20px}.references ul{grid-template-columns:1fr}}
+		@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+	</style>
+</head>
+<body>
+	<a class="skip-link" href="#contenu">Aller au contenu principal</a>
+	<div class="topline" aria-hidden="true"></div>
+	<header>
+		<div class="nav-wrap">
+			<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span>✦</span></span> Maroc, mémoire vivante</a>
+			<nav aria-label="Navigation principale">
+				<a href="index.html">Accueil</a>
+				<a href="culture.html">Arts &amp; cultures</a>
+				<a href="musique.html">Musique</a>
+				<a href="carte.html">Carte interactive</a>
+				<a href="#marrakech">Villes</a>
+				<a href="#sources">Sources utiles</a>
+			</nav>
+		</div>
+	</header>
+	<main id="contenu">
+		<section class="hero" aria-labelledby="page-title">
+			<div class="wrap hero-grid">
+				<div>
+					<span class="eyebrow">Des cités, des siècles et des paysages</span>
+					<h1 id="page-title">Villes à découvrir</h1>
+					<p>Chaque ville possède sa lumière, son rythme et ses trésors. Parcourez l’histoire de Marrakech, Fès, Rabat et Chefchaouen, découvrez leurs monuments et préparez vos visites grâce aux adresses-repères et aux liens cartographiques.</p>
+				</div>
+				<figure class="hero-image">
+					<img src="images/marrakech-koutoubia.jpg" alt="Minaret de la mosquée Koutoubia, emblème historique de Marrakech">
+					<figcaption>La Koutoubia et la médina racontent l’histoire de l’ancienne capitale almoravide et almohade.</figcaption>
+				</figure>
+			</div>
+		</section>
+		<div class="wrap">
+			<nav class="city-nav" aria-label="Aller à une ville">
+				<a href="#marrakech">Marrakech</a>
+				<a href="#fes">Fès</a>
+				<a href="#rabat">Rabat</a>
+				<a href="#chefchaouen">Chefchaouen</a>
+			</nav>
+			<section class="city-section" id="marrakech" aria-labelledby="marrakech-title">
+				<article class="city-card">
+					<figure class="city-photo">
+						<img src="images/marrakech-koutoubia.jpg" alt="La mosquée Koutoubia, dont le minaret domine la médina de Marrakech" loading="lazy" decoding="async">
+						<figcaption>Koutoubia — Walid El Ammouri, <a href="https://commons.wikimedia.org/wiki/File:Mosqu%C3%A9e_de_la_Koutoubia,_Marrakech.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+					</figure>
+					<div class="city-content">
+						<span class="eyebrow" style="color:var(--red)">Le Sud impérial</span>
+						<h2 id="marrakech-title">Marrakech</h2>
+						<p class="city-subtitle">La « ville rouge », carrefour des routes de l’Atlas et du Sahara.</p>
+						<h3>Une capitale née au XIe siècle</h3>
+						<p>Fondée par les Almoravides vers 1070–1072, Marrakech devient une capitale politique, économique et culturelle de premier plan. Les Almohades, qui prennent la ville au XIIe siècle, la transforment et élèvent la Koutoubia, dont le minaret devient un repère monumental. Les remparts, les portes et les jardins rappellent encore la ville médiévale.</p>
+						<p>Les dynasties suivantes enrichissent la médina : les Saadiens laissent les tombeaux saadien et le palais El Badi ; au XIXe siècle, le palais de la Bahia illustre l’art des résidences et des jardins. La place Jemaa el-Fna demeure une scène populaire, au croisement des conteurs, musiciens, commerçants et habitants. La ville s’étend aujourd’hui vers Guéliz et l’Hivernage, quartiers modernes nés à l’époque du Protectorat et développés depuis.</p>
+						<h3>À ne pas manquer</h3>
+						<ul class="highlights">
+							<li><strong>Médina et Jemaa el-Fna :</strong> place centrale, souks, fondouks et ruelles ; la place est également reconnue par l’UNESCO pour son patrimoine oral et immatériel.</li>
+							<li><strong>Koutoubia et remparts :</strong> repères de l’architecture almohade et du paysage historique.</li>
+							<li><strong>Palais Bahia et tombeaux saadiens :</strong> décors, patios et jardins témoignant d’époques différentes.</li>
+							<li><strong>Jardins de la Ménara :</strong> bassin et pavillon dans un paysage historique au pied de l’Atlas.</li>
+						</ul>
+						<div class="address">
+							<h3>Adresse et accès</h3>
+							<p><strong>Repère :</strong> place Jemaa el-Fna, médina, 40000 Marrakech, Maroc. Le cœur historique se visite à pied ; les rues de la médina sont en grande partie piétonnes.</p>
+							<a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Jemaa+el-Fnaa%2C+Marrakech%2C+Morocco">Ouvrir Jemaa el-Fna dans Google Maps ↗</a>
+							<div class="utility-links"><a href="https://www.visitmorocco.com/en/travel/marrakesh">Guide officiel du tourisme</a><a href="https://whc.unesco.org/fr/list/331/">Notice UNESCO de la médina</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Koutoubia+Mosque%2C+Marrakech">Repérer la Koutoubia</a></div>
+						</div>
+						<p class="city-tip"><strong>Conseil :</strong> partez de Jemaa el-Fna le matin ou en fin d’après-midi ; prévoyez du temps pour vous orienter et vérifiez les horaires des palais avant votre visite.</p>
+					</div>
+				</article>
+			</section>
+			<section class="city-section" id="fes" aria-labelledby="fes-title">
+				<article class="city-card">
+					<figure class="city-photo">
+						<img src="images/fes-bab-boujloud.jpg" alt="Bab Boujloud, porte historique ouvrant sur la médina de Fès" loading="lazy" decoding="async">
+						<figcaption>Bab Boujloud — Hananeboukili, <a href="https://commons.wikimedia.org/wiki/File:Bab_Boujloud.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+					</figure>
+					<div class="city-content">
+						<span class="eyebrow" style="color:var(--red)">La cité savante</span>
+						<h2 id="fes-title">Fès</h2>
+						<p class="city-subtitle">Une médina vivante, des savoirs anciens et des métiers transmis.</p>
+						<h3>Une ville formée au fil des dynasties</h3>
+						<p>La dynastie idrisside fonde Fès entre 789 et 808. La première ville se développe autour de deux quartiers établis de part et d’autre de l’oued : celui des Andalous et celui des Kairouanais. Les Almoravides réunissent ensuite les deux ensembles dans une même enceinte ; la ville prend une nouvelle ampleur sous les Almohades.</p>
+						<p>En 1276, les Mérinides fondent Fès Jdid à l’ouest de Fès el-Bali, avec son palais, ses fortifications et ses quartiers résidentiels. Médersas, mosquées, fondouks, fontaines et ateliers composent un paysage urbain qui a évolué pendant plus d’un millénaire. L’artisanat du cuir, du cuivre, du bois, du textile et de la céramique continue de faire partie de l’économie et de la vie quotidienne de la médina.</p>
+						<h3>À ne pas manquer</h3>
+						<ul class="highlights">
+							<li><strong>Fès el-Bali :</strong> cœur ancien de la médina, avec ses souks, ses fondouks, ses mosquées et ses quartiers artisanaux.</li>
+							<li><strong>Bab Boujloud :</strong> porte monumentale du début du XXe siècle et entrée pratique pour explorer la médina.</li>
+							<li><strong>Médersa Bou Inania :</strong> chef-d’œuvre mérinide du XIVe siècle, connu pour son bois sculpté, son plâtre et ses zelliges.</li>
+							<li><strong>Fès Jdid et le quartier juif :</strong> palais royal, remparts et ruelles témoignent de la ville mérinide et des histoires pluriculturelles de Fès.</li>
+						</ul>
+						<div class="address">
+							<h3>Adresse et accès</h3>
+							<p><strong>Repère :</strong> Bab Boujloud, Fès el-Bali, Fès 30110, Maroc. La médina est piétonne ; les taxis déposent généralement les visiteurs près des portes, puis la visite se poursuit à pied.</p>
+							<a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Bab+Boujloud%2C+Fes%2C+Morocco">Ouvrir Bab Boujloud dans Google Maps ↗</a>
+							<div class="utility-links"><a href="https://whc.unesco.org/fr/list/170/">Notice UNESCO de la médina</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Medersa+Bou+Inania%2C+Fes">Repérer la médersa Bou Inania</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Fes+Jdid+Morocco">Repérer Fès Jdid</a></div>
+						</div>
+						<p class="city-tip"><strong>Conseil :</strong> les ruelles forment un labyrinthe piéton. Enregistrez votre point de départ, portez des chaussures adaptées et demandez l’autorisation avant de photographier les artisans.</p>
+					</div>
+				</article>
+			</section>
+			<section class="city-section" id="rabat" aria-labelledby="rabat-title">
+				<article class="city-card">
+					<figure class="city-photo">
+						<img src="images/rabat-oudayas.jpg" alt="La kasbah des Oudayas à Rabat, avec ses maisons blanches et bleues" loading="lazy" decoding="async">
+						<figcaption>Kasbah des Oudayas — Bikerhiker75, <a href="https://commons.wikimedia.org/wiki/File:Kasbah_of_the_Oudayas,_Rabat,_Morocco.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+					</figure>
+					<div class="city-content">
+						<span class="eyebrow" style="color:var(--red)">La capitale atlantique</span>
+						<h2 id="rabat-title">Rabat</h2>
+						<p class="city-subtitle">Une ville où la médina, les monuments et l’urbanisme moderne se répondent.</p>
+						<h3>Du ribat almohade à la capitale contemporaine</h3>
+						<p>Le site de Rabat devient un grand projet urbain sous les Almohades, au XIIe siècle. La kasbah des Oudayas et les vestiges de la tour Hassan rappellent cette ambition. À proximité, Chellah réunit les traces de l’ancienne Sala et une nécropole mérinide ; le lieu raconte ainsi plusieurs strates de l’histoire du site.</p>
+						<p>Au début du XXe siècle, pendant le Protectorat, Rabat est développée comme nouvelle capitale administrative, avec un plan urbain moderne conçu à côté de la ville ancienne. La médina, la kasbah, les quartiers du XXe siècle et les espaces publics forment un ensemble singulier. Rabat est aujourd’hui la capitale du Royaume du Maroc. Son site « Rabat, capitale moderne et ville historique : un patrimoine en partage » est inscrit au patrimoine mondial de l’UNESCO depuis 2012.</p>
+						<h3>À ne pas manquer</h3>
+						<ul class="highlights">
+							<li><strong>Kasbah des Oudayas :</strong> ruelles blanches et bleues, portes monumentales et vues sur le Bouregreg et l’Atlantique.</li>
+							<li><strong>Tour Hassan et mausolée Mohammed-V :</strong> grand ensemble monumental lié au projet almohade et à l’histoire contemporaine du royaume.</li>
+							<li><strong>Chellah :</strong> site archéologique et nécropole mérinide, à visiter selon les horaires en vigueur.</li>
+							<li><strong>Médina et ville nouvelle :</strong> juxtaposition de quartiers historiques et de l’urbanisme du début du XXe siècle.</li>
+						</ul>
+						<div class="address">
+							<h3>Adresse et accès</h3>
+							<p><strong>Repère :</strong> entrée de la kasbah des Oudayas, Avenue Al Marsa, Rabat, Maroc. La kasbah se rejoint à pied depuis la médina ; tramway et taxis desservent le centre de Rabat.</p>
+							<a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Kasbah+des+Oudayas%2C+Rabat%2C+Morocco">Ouvrir la kasbah des Oudayas dans Google Maps ↗</a>
+							<div class="utility-links"><a href="https://www.visitmorocco.com/en/travel/rabat">Guide officiel du tourisme</a><a href="https://whc.unesco.org/fr/list/1401/">Notice UNESCO de Rabat</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Chellah%2C+Rabat">Repérer Chellah</a></div>
+						</div>
+						<p class="city-tip"><strong>Conseil :</strong> combinez les Oudayas, la tour Hassan et la médina sur une journée ; consultez les horaires de Chellah et des musées avant de partir.</p>
+					</div>
+				</article>
+			</section>
+			<section class="city-section" id="chefchaouen" aria-labelledby="chefchaouen-title">
+				<article class="city-card">
+					<figure class="city-photo">
+						<img src="images/chefchaouen-medina.jpg" alt="Maisons bleues de Chefchaouen au pied des montagnes du Rif" loading="lazy" decoding="async">
+						<figcaption>Chefchaouen et le Rif — Bikerhiker75, <a href="https://commons.wikimedia.org/wiki/File:Chefchaouen,_Rif_Mountains,_Morocco,_Blue_City.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+					</figure>
+					<div class="city-content">
+						<span class="eyebrow" style="color:var(--red)">Le Rif bleu</span>
+						<h2 id="chefchaouen-title">Chefchaouen</h2>
+						<p class="city-subtitle">Une ville de montagne, de ruelles bleues et d’héritages andalous et rifains.</p>
+						<h3>Une ville de refuge dans les montagnes du Rif</h3>
+						<p>Chefchaouen est traditionnellement datée de 1471, lorsque Moulay Ali Ben Rachid établit un noyau fortifié dans les montagnes du Rif. Sa position de montagne contribue à son rôle défensif et à son développement comme ville régionale. À la fin du XVe siècle et au XVIe siècle, des populations venues d’al-Andalus s’y installent après les bouleversements de la Reconquista, apportant des pratiques urbaines et artisanales qui participent à son identité.</p>
+						<p>La médina conserve une échelle piétonne, des ruelles étroites, des maisons blanchies et des portes colorées. La kasbah et la place Outa el Hammam en constituent le cœur historique. Le bleu des murs est aujourd’hui l’une des signatures visuelles de la ville, mais son origine exacte fait l’objet de plusieurs récits : il est préférable de le voir comme une tradition esthétique vivante plutôt que comme le résultat d’une seule explication.</p>
+						<h3>À ne pas manquer</h3>
+						<ul class="highlights">
+							<li><strong>Place Outa el Hammam :</strong> centre de la médina, dominé par la kasbah et la Grande Mosquée.</li>
+							<li><strong>Kasbah et jardin :</strong> enceinte historique au cœur de la vieille ville ; son petit musée et ses horaires peuvent varier.</li>
+							<li><strong>Ruelles de la médina :</strong> portes, escaliers, ateliers et façades bleues à parcourir à pied.</li>
+							<li><strong>Akchour et le parc national de Talassemtane :</strong> excursions nature dans le Rif ; accès et état des sentiers à vérifier localement.</li>
+						</ul>
+						<div class="address">
+							<h3>Adresse et accès</h3>
+							<p><strong>Repère :</strong> place Outa el Hammam, médina, Chefchaouen 91000, Maroc. La vieille ville est piétonne et en pente ; les autocars et taxis interurbains arrivent à la gare routière, en contrebas du centre.</p>
+							<a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Outa+el+Hammam+Square%2C+Chefchaouen%2C+Morocco">Ouvrir la place Outa el Hammam dans Google Maps ↗</a>
+							<div class="utility-links"><a href="https://www.visitmorocco.com/en/travel/chefchaouen">Guide officiel du tourisme</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Kasbah+Museum+Chefchaouen">Repérer la kasbah</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Talassemtane+National+Park+Morocco">Repérer le parc de Talassemtane</a></div>
+						</div>
+						<p class="city-tip"><strong>Conseil :</strong> prévoyez des chaussures antidérapantes pour les ruelles en pente. La randonnée vers Akchour nécessite de vérifier la météo, les conditions des sentiers et les moyens de retour.</p>
+					</div>
+				</article>
+			</section>
+			<p class="note"><strong>Repères d’adresse :</strong> les points indiqués sont des lieux de rendez-vous centraux, pas toujours des adresses postales avec numéro. Les liens Google Maps aident à préparer le trajet ; confirmez l’accès, les horaires, les tarifs et les éventuelles fermetures auprès des sites ou de l’office de tourisme avant la visite.</p>
+			<section class="references" id="sources" aria-labelledby="sources-title">
+				<h2 id="sources-title">Sources historiques et liens de préparation</h2>
+				<ul>
+					<li><a href="https://whc.unesco.org/fr/list/331/">UNESCO — Médina de Marrakech</a>, histoire et monuments de la ville.</li>
+					<li><a href="https://whc.unesco.org/fr/list/170/">UNESCO — Médina de Fès</a>, fondation idrisside et évolution urbaine.</li>
+					<li><a href="https://whc.unesco.org/fr/list/1401/">UNESCO — Rabat, capitale moderne et ville historique</a>.</li>
+					<li><a href="https://www.visitmorocco.com/en/travel/marrakesh">Office National Marocain du Tourisme — Marrakech</a>.</li>
+					<li><a href="https://www.visitmorocco.com/en/travel/rabat">Office National Marocain du Tourisme — Rabat</a>.</li>
+					<li><a href="https://www.visitmorocco.com/en/travel/chefchaouen">Office National Marocain du Tourisme — Chefchaouen et le Rif</a>.</li>
+				</ul>
+			</section>
+		</div>
+	</main>
+	<footer><strong>Maroc, mémoire vivante</strong><br><a href="index.html">Retour à l’accueil</a> · <a href="culture.html">Arts &amp; cultures</a> · <a href="musique.html">Musiques du Maroc</a></footer>
+</body>
+</html>

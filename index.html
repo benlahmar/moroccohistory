@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Découvrez l'histoire du Maroc, ses arts, ses villes et son patrimoine vivant.">
+	<title>Maroc — Histoire, arts &amp; patrimoine</title>
+	<link rel="stylesheet" href="assistant.css">
+	<script src="assistant.js" defer></script>
+	<style>
+		:root{--red:#a9362b;--red-dark:#79251f;--green:#355747;--gold:#c99a48;--cream:#f7f1e5;--ink:#29261f;--muted:#716b60;--serif:Georgia,"Times New Roman",serif;--sans:"Trebuchet MS",Arial,sans-serif}
+		*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;color:var(--ink);background:#fffdf8;font-family:var(--sans);line-height:1.65}a{color:inherit}
+		.topline{height:5px;background:linear-gradient(90deg,var(--green) 0 33%,var(--cream) 33% 66%,var(--red) 66%)}header{position:sticky;top:0;z-index:10;background:rgba(255,253,248,.96);border-bottom:1px solid #e8dfd0;backdrop-filter:blur(12px)}
+		.nav-wrap{width:min(1160px,calc(100% - 40px));min-height:76px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:var(--serif);font-size:1.16rem;font-weight:bold;color:var(--red-dark);white-space:nowrap}.brand-mark{width:38px;height:38px;display:grid;place-items:center;color:var(--red);border:2px solid var(--red);transform:rotate(45deg)}.brand-mark span{transform:rotate(-45deg);font-size:1.3rem}
+		nav{display:flex;align-items:center;gap:clamp(12px,2.2vw,29px)}nav a{text-decoration:none;font-size:.83rem;font-weight:700;color:#48443c;transition:color .2s}nav a:hover,nav a:focus-visible{color:var(--red)}
+		.hero{min-height:660px;position:relative;display:flex;align-items:center;overflow:hidden;color:white;background:#4a3428 url("https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=2000&q=85") center 48%/cover no-repeat}.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(30,26,20,.82),rgba(34,27,19,.48) 56%,rgba(35,24,16,.12))}.hero:after{content:"";position:absolute;inset:auto 0 0;height:110px;background:linear-gradient(transparent,#fffdf8)}.hero-content{position:relative;z-index:1;width:min(1160px,calc(100% - 40px));margin:0 auto;padding:80px 0 120px}.eyebrow{color:#e8c67f;text-transform:uppercase;letter-spacing:.2em;font-size:.76rem;font-weight:bold}h1,h2,h3{font-family:var(--serif)}h1{max-width:720px;margin:18px 0;font-size:clamp(3rem,7vw,6rem);line-height:.99;font-weight:500}.hero p{max-width:560px;margin:24px 0 32px;color:#f4ede2;font-size:1.08rem}.button{display:inline-block;padding:13px 22px;background:var(--gold);color:#241e15;border-radius:2px;text-decoration:none;font-size:.83rem;font-weight:bold;letter-spacing:.05em;transition:background .2s,transform .2s}.button:hover{background:#e0b768;transform:translateY(-2px)}
+		main{overflow:hidden}.section{width:min(1080px,calc(100% - 40px));margin:0 auto;padding:92px 0}.section-heading{max-width:670px;margin:0 auto 44px;text-align:center}.section-heading .eyebrow{color:var(--red)}h2{margin:10px 0 14px;font-size:clamp(2.2rem,4vw,3.25rem);line-height:1.1;font-weight:500}.section-heading p,.intro-copy{color:var(--muted)}
+		.intro{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.intro-visual{position:relative;height:380px;margin:0;overflow:visible}.intro-visual img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 58%}.intro-visual:after{content:"";position:absolute;inset:16px -16px -16px 16px;border:1px solid var(--gold);z-index:-1}.intro-copy h2{margin-top:12px}.intro-copy p{color:var(--muted)}.tagline{margin-top:25px;padding-left:18px;border-left:3px solid var(--gold);color:var(--green);font-family:var(--serif);font-size:1.16rem;font-style:italic}.ornament{height:24px;margin:0 auto;text-align:center;color:var(--gold);font-size:1.35rem;letter-spacing:.3em}
+		.art-section{width:100%;background:var(--cream)}.art-section .section{padding-top:82px;padding-bottom:90px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.card{background:#fffdf8;border:1px solid #e9dfcf}.card-image{height:205px;background-size:cover;background-position:center}.card:nth-child(1) .card-image{background-image:url("https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Traditional_Moroccan_Zellige_Fountain_at_Hassan_II_Mosque_in_Casablanca.jpg/960px-Traditional_Moroccan_Zellige_Fountain_at_Hassan_II_Mosque_in_Casablanca.jpg")}.card:nth-child(2) .card-image{background-image:url("https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=800&q=80")}.card:nth-child(3) .card-image{background-image:url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=80")}.card-body{padding:23px 24px 26px}.card-body h3{margin:0 0 8px;color:var(--red-dark);font-size:1.4rem}.card-body p{margin:0;color:var(--muted);font-size:.93rem}
+		.history{display:grid;grid-template-columns:.8fr 1.2fr;gap:78px;align-items:start}.history-intro{position:sticky;top:110px}.timeline{border-left:1px solid #d6bd8b;padding-left:30px}.era{position:relative;padding:0 0 30px}.era:before{content:"";position:absolute;width:11px;height:11px;left:-36px;top:8px;background:var(--red);border:3px solid #fffdf8;outline:1px solid var(--red);border-radius:50%}.era time{color:var(--red);font-size:.77rem;font-weight:bold;letter-spacing:.1em;text-transform:uppercase}.era h3{margin:5px 0;font-size:1.35rem}.era p{margin:0;color:var(--muted);font-size:.92rem}
+		.cities{background:var(--green);color:white}.cities .section-heading .eyebrow{color:#e6c47b}.cities .section-heading p{color:#d7dfd8}.city-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.city{min-height:290px;position:relative;display:flex;align-items:end;padding:22px;background-size:cover;background-position:center;overflow:hidden}.city:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,rgba(0,0,0,.78));transition:opacity .25s}.city:hover:before{opacity:.8}.city-content{position:relative;z-index:1}.city h3{margin:0;font-size:1.45rem}.city p{margin:3px 0 0;color:#eee3d3;font-size:.8rem}.city-link{display:inline-block;margin-top:12px;padding:7px 10px;border:1px solid rgba(255,255,255,.75);color:white;font-size:.77rem;font-weight:bold;text-decoration:none}.city-link:hover,.city-link:focus-visible{background:rgba(255,255,255,.18);outline:2px solid #fff;outline-offset:2px}.city:nth-child(1){background-image:url("https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=700&q=80")}.city:nth-child(2){background-image:url("https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=700&q=80")}.city:nth-child(3){background-image:url("https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=700&q=80")}.city:nth-child(4){background-image:url("https://images.unsplash.com/photo-1512632578888-169bbbc64f33?auto=format&fit=crop&w=700&q=80")}
+		.section-more{margin-top:30px;text-align:center}.section-more a{display:inline-block;padding:10px 16px;border:1px solid var(--green);color:var(--green);font-size:.84rem;font-weight:bold;text-decoration:none}.section-more a:hover,.section-more a:focus-visible{background:var(--green);color:#fff;outline:2px solid var(--gold);outline-offset:2px}
+		.about{display:grid;grid-template-columns:1fr 1fr;gap:65px;align-items:center}.about-panel{padding:38px;background:var(--cream);border-top:4px solid var(--red)}.about-panel h2{font-size:2.3rem}.about-panel p{color:var(--muted)}.facts{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:24px}.fact{padding:16px;border:1px solid #e5dac7}.fact strong{display:block;color:var(--red);font-family:var(--serif);font-size:1.2rem}.fact span{color:var(--muted);font-size:.8rem}
+		.practical{background:#f5eee1}.practical .section{padding-top:72px;padding-bottom:72px}.practical-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}.tip{padding:25px;background:#fffdf8}.tip .icon{color:var(--red);font-size:1.4rem}.tip h3{margin:7px 0;font-size:1.22rem}.tip p{margin:0;color:var(--muted);font-size:.9rem}footer{padding:32px 20px;color:#e9e3d8;background:#252a25;text-align:center;font-size:.83rem}footer strong{color:#e7c67f;font-family:var(--serif)}
+		@media(max-width:820px){.nav-wrap{padding:14px 0;align-items:flex-start;flex-direction:column;gap:12px}nav{width:100%;overflow-x:auto;padding-bottom:4px;gap:21px}nav a{white-space:nowrap}.hero{min-height:590px}.intro,.history,.about{grid-template-columns:1fr;gap:38px}.intro-visual{height:330px;margin-right:14px}.history-intro{position:static}.city-grid{grid-template-columns:repeat(2,1fr)}.museum-grid{grid-template-columns:1fr}}
+		@media(max-width:560px){.nav-wrap,.hero-content,.section{width:min(calc(100% - 32px),1080px)}.brand{font-size:1rem}.hero{min-height:540px;background-position:58% center}.hero-content{padding-top:55px}.hero p{font-size:.98rem}.section{padding:68px 0}.cards,.practical-grid{grid-template-columns:1fr}.city-grid{gap:10px}.city{min-height:220px;padding:15px}.city h3{font-size:1.2rem}.about-panel{padding:25px}.facts{gap:9px}}
+		@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important}}
+		nav a[href="#atelier-zellige"]{color:var(--green)}
+		.atelier-entry{display:inline-block;margin-top:14px;color:var(--green);font-size:.82rem;font-weight:700;text-underline-offset:3px}
+		.museum-section{background:#252a25;color:#fffdf8}
+		.museum-section .section-heading .eyebrow{color:#e6c47b}
+		.museum-section .section-heading p{color:#d7dfd8}
+		.museum-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+		.museum-card{position:relative;display:flex;min-height:310px;flex-direction:column;justify-content:flex-end;padding:28px;border:1px solid rgba(230,196,123,.38);background:linear-gradient(150deg,rgba(53,87,71,.96),rgba(25,30,24,.98));overflow:hidden}
+		.museum-card:nth-child(2){background:linear-gradient(150deg,rgba(169,54,43,.94),rgba(37,42,37,.98))}
+		.museum-card:before{content:"3D";position:absolute;right:-18px;top:-42px;color:rgba(255,255,255,.07);font-family:var(--serif);font-size:10rem;font-weight:bold}
+		.museum-card h3{position:relative;margin:0 0 8px;font-size:1.65rem}
+		.museum-card p{position:relative;max-width:520px;margin:0 0 20px;color:#e8e0d3;font-size:.92rem}
+		.museum-card .museum-actions{position:relative;display:flex;flex-wrap:wrap;gap:10px}
+		.museum-card .museum-link{display:inline-block;padding:11px 16px;border:1px solid #e6c47b;color:#252a25;background:#e6c47b;text-decoration:none;font-size:.82rem;font-weight:bold}
+		.museum-card .museum-link:hover,.museum-card .museum-link:focus-visible{background:#f4dda2;outline:2px solid #fff;outline-offset:3px}
+		.museum-card .museum-badge{display:inline-block;align-self:flex-start;margin-bottom:12px;padding:5px 9px;border:1px solid rgba(255,255,255,.42);border-radius:999px;color:#e8e0d3;font-size:.68rem;font-weight:bold;letter-spacing:.08em;text-transform:uppercase}
+		.zellige-atelier{margin-top:54px;padding:34px;background:#fffdf8;border:1px solid #e6dccb;border-top:4px solid var(--gold)}
+		.atelier-heading{max-width:720px;margin:0 auto 28px;text-align:center}
+		.atelier-heading .eyebrow{color:var(--red)}
+		.atelier-heading h2{margin:8px 0 10px;color:var(--red-dark);font-size:clamp(1.8rem,3.4vw,2.5rem)}
+		.atelier-heading p{margin:0;color:var(--muted)}
+		.atelier-layout{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.15fr);gap:26px;align-items:start}
+		.atelier-controls{display:grid;gap:14px}
+		.atelier-group{min-width:0;padding:16px;border:1px solid #e6dccb;background:#faf6ee}
+		.atelier-group legend{padding:0 6px;color:var(--green);font-size:.88rem;font-weight:700}
+		.motif-options,.palette-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+		.motif-option,.palette-option,.atelier-toggle,.atelier-action{min-height:42px;padding:9px 11px;border:1px solid #d6cbb9;background:#fffdf8;color:var(--ink);font:700 .78rem var(--sans);cursor:pointer}
+		.motif-option[aria-pressed=true],.palette-option[aria-pressed=true],.atelier-toggle[aria-pressed=true]{border-color:var(--green);background:#e8eee8;color:var(--green-dark)}
+		.motif-option:hover,.palette-option:hover,.atelier-toggle:hover{border-color:var(--green)}
+		.palette-option{display:flex;align-items:center;gap:8px;text-align:left}
+		.palette-swatches{display:flex;flex:none}
+		.palette-swatches span{width:12px;height:20px;border:1px solid rgba(0,0,0,.12)}
+		.motif-detail{min-height:3em;margin:10px 0 0;color:var(--muted);font-size:.8rem}
+		.atelier-colors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
+		.atelier-colors label{display:grid;gap:4px;color:#514b43;font-size:.73rem;font-weight:700}
+		.atelier-colors input{width:100%;height:34px;padding:2px;border:1px solid #c9bda9;background:#fff;cursor:pointer}
+		.atelier-view-buttons{display:flex;flex-wrap:wrap;gap:8px}
+		.atelier-toggle{flex:1}
+		.atelier-overlay{display:flex;align-items:flex-start;gap:8px;margin-top:12px;color:#514b43;font-size:.8rem}
+		.atelier-overlay input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--green)}
+		.explode-control{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-top:12px;color:#514b43;font-size:.78rem}
+		.explode-control input{grid-column:1/-1;width:100%;accent-color:var(--green)}
+		.atelier-actions{display:flex;flex-wrap:wrap;gap:8px}
+		.atelier-action{flex:1;border-color:var(--green);background:var(--green);color:white}
+		.atelier-action.secondary{background:transparent;color:var(--green)}
+		.atelier-action:hover{background:var(--green-dark);color:#fff}
+		.atelier-action.secondary:hover{background:var(--green);color:#fff}
+		.atelier-status{min-height:1.6em;margin:0;color:var(--green-dark);font-size:.78rem}
+		.atelier-preview{min-width:0;margin:0;padding:16px;border:1px solid #e6dccb;background:#f5f0e6}
+		.preview-caption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;margin-bottom:12px;color:var(--green-dark);font-size:.78rem;font-weight:700}
+		.preview-frame{display:grid;place-items:center;min-height:320px;padding:12px;background:#e8e0d2;perspective:900px;overflow:hidden}
+		.motif-canvas{display:block;width:min(100%,480px);height:auto;transform-origin:center;transition:transform .35s ease,filter .35s ease}
+		.preview-frame[data-view=relief] .motif-canvas{transform:rotateX(10deg) scale(.93);filter:drop-shadow(0 10px 0 rgba(43,48,38,.22)) drop-shadow(0 18px 12px rgba(43,48,38,.2))}
+		.motif-canvas polygon,.motif-canvas circle,.motif-canvas line{vector-effect:non-scaling-stroke}
+		.motif-canvas .construction-lines{pointer-events:none}
+		.motif-canvas .construction-lines[hidden]{display:none}
+		.atelier-preview figcaption{margin-top:11px;color:var(--muted);font-size:.76rem}
+		.atelier-note{margin-top:14px;border-top:1px solid #e6dccb;padding-top:12px;color:#514b43;font-size:.8rem}
+		.atelier-note summary{color:var(--green-dark);font-weight:700;cursor:pointer}
+		.atelier-note p{margin:8px 0 0}
+		@media(max-width:820px){.atelier-layout{grid-template-columns:1fr}.atelier-preview{grid-row:1}.preview-frame{min-height:280px}}
+		@media(max-width:560px){.zellige-atelier{margin-top:34px;padding:19px 14px}.atelier-group{padding:12px}.motif-options,.palette-options{grid-template-columns:1fr 1fr}.atelier-colors{gap:6px}.atelier-colors label{font-size:.68rem}.atelier-preview{padding:10px}.preview-frame{min-height:230px;padding:6px}.atelier-actions{flex-direction:column}}
+		@media(prefers-reduced-motion:reduce){.motif-canvas{transition:none!important}}
+	</style>
+</head>
+<body>
+	<div class="topline" aria-hidden="true"></div>
+	<header><div class="nav-wrap">
+		<a class="brand" href="#accueil" aria-label="Maroc, retour à l'accueil"><span class="brand-mark"><span>✦</span></span> Maroc, mémoire vivante</a>
+		<nav aria-label="Navigation principale"><a href="#accueil">Accueil</a><a href="#art">Artisanat</a><a href="#atelier-zellige">Atelier zellige</a><a href="culture.html">Arts &amp; cultures</a><a href="musique.html">Musique</a><a href="#musée-3d">Musée 3D</a><a href="villes.html">Villes à découvrir</a><a href="carte.html">Carte interactive</a><a href="#histoire">Histoire</a><a href="#apropos">À propos</a><a href="#pratique">Info pratique</a></nav>
+	</div></header>
+	<main>
+		<section class="hero" id="accueil"><div class="hero-content"><span class="eyebrow">Une terre, mille histoires</span><h1>Le Maroc,<br>au fil du temps</h1><p>Des médinas animées aux montagnes de l’Atlas, partez à la rencontre d’un patrimoine façonné par les siècles et par la richesse de ses cultures.</p><a class="button" href="#histoire">Explorer le patrimoine <span aria-hidden="true">↗</span></a></div></section>
+		<section class="section intro" aria-labelledby="intro-title"><figure class="intro-visual"><img src="images/architecture-ait-ben-haddou.jpg" alt="Ksar d’Aït-Ben-Haddou dans le paysage marocain"></figure><div class="intro-copy"><span class="eyebrow">Entre Orient et Occident</span><h2 id="intro-title">Un royaume de rencontres</h2><p>Carrefour de l’Afrique, du monde arabe et de la Méditerranée, le Maroc a vu se croiser peuples, langues et savoir-faire. Cette histoire plurielle se lit dans ses monuments, ses traditions et son quotidien.</p><p>Des cités impériales aux villages amazighs, chaque région révèle une facette singulière de l’identité marocaine.</p><div class="tagline">« Le patrimoine n’est pas seulement ce que l’on garde, c’est ce que l’on transmet. »</div></div></section>
+		<section class="art-section" id="art"><div class="section"><div class="section-heading"><span class="eyebrow">Des gestes qui traversent le temps</span><h2>L’art de faire et de transmettre</h2><p>La création marocaine s’exprime dans la matière, la couleur et le mouvement. Des métiers d’art toujours vivants, transmis de génération en génération.</p></div><div class="cards">
+			<article class="card"><div class="card-image" role="img" aria-label="Fontaine marocaine ornée de zellige"></div><div class="card-body"><h3>Zellige &amp; architecture</h3><p>Assemblés à la main, les petits carreaux de terre cuite composent des motifs géométriques qui ornent fontaines, patios et palais.</p><a class="atelier-entry" href="#atelier-zellige">Explorer le zellige <span aria-hidden="true">↓</span></a></div></article>
+			<article class="card"><div class="card-image" role="img" aria-label="Œuvre d'art aux couleurs riches"></div><div class="card-body"><h3>Tissage &amp; broderie</h3><p>Tapis, couvertures et étoffes racontent les paysages et les traditions des communautés qui les créent.</p></div></article>
+			<article class="card"><div class="card-image" role="img" aria-label="Intérieur décoré de façon traditionnelle"></div><div class="card-body"><h3>Bois &amp; artisanat</h3><p>Du cèdre sculpté au travail du cuir, les artisans perpétuent des techniques précises, au cœur des médinas.</p></div></article>
+		</div>
+		<section class="zellige-atelier" id="atelier-zellige" aria-labelledby="atelier-title">
+			<div class="atelier-heading">
+				<span class="eyebrow">Atelier interactif · Fès et les villes impériales</span>
+				<h2 id="atelier-title">Découvrir le zellige, motif par motif</h2>
+				<p>Choisissez une étoile, explorez ses couleurs et observez comment les formes s’assemblent. Le motif vectoriel peut être exporté pour être agrandi sans perte de qualité.</p>
+			</div>
+			<div class="atelier-layout">
+				<div class="atelier-controls">
+					<fieldset class="atelier-group">
+						<legend>1 · Choisir un motif</legend>
+						<div class="motif-options" role="group" aria-label="Motifs de zellige">
+							<button class="motif-option" type="button" data-arms="8" aria-pressed="true">Étoile à 8 branches</button>
+							<button class="motif-option" type="button" data-arms="12" aria-pressed="false">Étoile à 12 branches</button>
+							<button class="motif-option" type="button" data-arms="16" aria-pressed="false">Rosace à 16 branches</button>
+						</div>
+						<p class="motif-detail" id="motif-detail">Une étoile à huit branches, construite autour d’un centre et de formes répétées.</p>
+					</fieldset>
+					<fieldset class="atelier-group">
+						<legend>2 · Choisir une palette</legend>
+						<div class="palette-options" role="group" aria-label="Palettes de couleurs">
+							<button class="palette-option" type="button" data-primary="#355747" data-accent="#a9362b" data-ground="#c99a48" aria-pressed="true"><span class="palette-swatches" aria-hidden="true"><span style="background:#355747"></span><span style="background:#a9362b"></span><span style="background:#c99a48"></span></span>Vert &amp; terre cuite</button>
+							<button class="palette-option" type="button" data-primary="#155b89" data-accent="#f7f1e5" data-ground="#c99a48" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span style="background:#155b89"></span><span style="background:#f7f1e5"></span><span style="background:#c99a48"></span></span>Bleu &amp; ivoire</button>
+							<button class="palette-option" type="button" data-primary="#a9362b" data-accent="#c99a48" data-ground="#355747" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span style="background:#a9362b"></span><span style="background:#c99a48"></span><span style="background:#355747"></span></span>Rouge &amp; or</button>
+						</div>
+						<div class="atelier-colors">
+							<label for="color-primary">Émail principal<input id="color-primary" type="color" value="#355747"></label>
+							<label for="color-accent">Émail secondaire<input id="color-accent" type="color" value="#a9362b"></label>
+							<label for="color-ground">Fond &amp; joint<input id="color-ground" type="color" value="#c99a48"></label>
+						</div>
+					</fieldset>
+					<fieldset class="atelier-group">
+						<legend>3 · Observer la construction</legend>
+						<div class="atelier-view-buttons" role="group" aria-label="Mode d’affichage">
+							<button class="atelier-toggle" id="view-flat" type="button" aria-pressed="true">Vue 2D</button>
+							<button class="atelier-toggle" id="view-relief" type="button" aria-pressed="false">Relief simulé</button>
+						</div>
+						<label class="atelier-overlay"><input id="show-guides" type="checkbox"> Afficher les lignes de construction</label>
+						<label class="explode-control" for="explode-slider"><span>Écarter les couches du motif</span><output id="explode-value" for="explode-slider">0&nbsp;%</output><input id="explode-slider" type="range" min="0" max="40" step="1" value="0"></label>
+					</fieldset>
+					<div class="atelier-actions">
+						<button class="atelier-action" id="assemble-motif" type="button">Assembler la mosaïque</button>
+						<button class="atelier-action secondary" id="export-motif" type="button">Exporter le motif en SVG</button>
+					</div>
+					<p class="atelier-status" id="atelier-status" role="status" aria-live="polite">Motif prêt à explorer.</p>
+				</div>
+				<figure class="atelier-preview">
+					<div class="preview-caption"><span>Aperçu du motif</span><span id="preview-mode">Vue 2D</span></div>
+					<div class="preview-frame" id="preview-frame" data-view="flat">
+						<svg class="motif-canvas" id="motif-canvas" viewBox="0 0 500 500" role="img" aria-labelledby="motif-title motif-description">
+							<title id="motif-title">Motif de zellige à huit branches</title>
+							<desc id="motif-description">Aperçu vectoriel d’une étoile géométrique aux couleurs du Maroc.</desc>
+							<rect x="0" y="0" width="500" height="500" fill="#c99a48"></rect>
+							<polygon points="250,45 287,205 455,250 287,287 250,455 213,287 45,250 213,213" fill="#355747" stroke="#fffdf8" stroke-width="8" stroke-linejoin="round"></polygon>
+							<polygon points="250,100 283,217 400,250 283,283 250,400 217,283 100,250 217,217" fill="#a9362b" stroke="#fffdf8" stroke-width="8" stroke-linejoin="round"></polygon>
+							<circle cx="250" cy="250" r="31" fill="#355747" stroke="#fffdf8" stroke-width="8"></circle>
+							<g class="construction-lines" id="construction-lines" hidden></g>
+						</svg>
+					</div>
+					<figcaption>Chaque tesselle est taillée à la main, puis assemblée selon un tracé géométrique. Le relief est une simulation visuelle, pas un modèle 3D photographique.</figcaption>
+					<details class="atelier-note"><summary>Comment lire le motif ?</summary><p>Les étoiles et les rosaces sont organisées autour d’un centre et de symétries. Le tracé aide à observer les axes de construction ; dans un atelier, le maâlem reporte ensuite le dessin, taille les tesselles et les assemble face contre terre.</p></details>
+				</figure>
+			</div>
+			<noscript><p class="atelier-status">L’outil interactif nécessite JavaScript ; une première étoile reste visible dans l’aperçu.</p></noscript>
+		</section>
+		<div class="section-more"><a href="culture.html">Plus de détails sur les arts et cultures marocains</a></div></div></section>
+		<section class="section" id="histoire"><div class="history"><div class="history-intro"><span class="eyebrow">Repères historiques</span><h2>Une histoire en mouvement</h2><p class="intro-copy">Des dynasties fondatrices à l’époque contemporaine, l’histoire du Maroc s’écrit au croisement des routes et des civilisations.</p><div class="ornament" aria-hidden="true">✦ ❧ ✦</div></div><div class="timeline">
+			<article class="era"><time>Antiquité</time><h3>Aux origines du royaume</h3><p>Les peuples amazighs habitent le territoire depuis l’Antiquité. Phéniciens, Carthaginois puis Romains y établissent des comptoirs et des cités.</p></article>
+			<article class="era"><time>VIIIᵉ siècle</time><h3>Une nouvelle ère</h3><p>L’islam s’implante au Maroc. Fès, fondée à la fin du VIIIᵉ siècle, devient progressivement un grand centre spirituel et intellectuel.</p></article>
+			<article class="era"><time>XIᵉ – XVIᵉ siècles</time><h3>Les grandes dynasties</h3><p>Almoravides, Almohades, Mérinides puis Saadiens bâtissent villes, mosquées et médersas, et étendent l’influence du royaume.</p></article>
+			<article class="era"><time>XVIIᵉ siècle à aujourd’hui</time><h3>Le Maroc contemporain</h3><p>La dynastie alaouite façonne le royaume moderne. Le Maroc accède à l’indépendance en 1956 et poursuit la valorisation de son patrimoine vivant.</p></article>
+		</div></div></section>
+		<section class="cities" id="villes"><div class="section"><div class="section-heading"><span class="eyebrow">Des lieux, des caractères</span><h2>Villes à découvrir</h2><p>Chaque ville possède sa lumière, son rythme et ses trésors. Voici quelques portes d’entrée pour explorer le Maroc.</p></div><div class="city-grid">
+			<article class="city"><div class="city-content"><h3>Marrakech</h3><p>La médina rouge et ses jardins</p><a class="city-link" href="villes.html#marrakech" aria-label="Plus de détails sur Marrakech">Plus de détails</a></div></article><article class="city"><div class="city-content"><h3>Fès</h3><p>Un héritage artisanal vivant</p><a class="city-link" href="villes.html#fes" aria-label="Plus de détails sur Fès">Plus de détails</a></div></article><article class="city"><div class="city-content"><h3>Rabat</h3><p>Capitale entre histoire et océan</p><a class="city-link" href="villes.html#rabat" aria-label="Plus de détails sur Rabat">Plus de détails</a></div></article><article class="city"><div class="city-content"><h3>Chefchaouen</h3><p>La ville bleue du Rif</p><a class="city-link" href="villes.html#chefchaouen" aria-label="Plus de détails sur Chefchaouen">Plus de détails</a></div></article>
+		</div><div class="section-more"><a href="villes.html">Plus de détails sur les villes à découvrir</a></div></div></section>
+		<section class="museum-section" id="musée-3d"><div class="section"><div class="section-heading"><span class="eyebrow">Expériences immersives</span><h2>Le musée 3D du football marocain</h2><p>Choisissez entre les deux versions disponibles : chacune propose une exploration indépendante du patrimoine footballistique marocain.</p></div><div class="museum-grid">
+			<article class="museum-card"><span class="museum-badge">Version originale</span><h3>Musée virtuel 3D</h3><p>Sept galeries thématiques, vitrines animées, fiches, photos importables, ambiance sonore et visite guidée chronologique.</p><div class="museum-actions"><a class="museum-link" href="mus_e_3d_du_football_marocain.html">Entrer dans la version 1</a></div></article>
+			<article class="museum-card"><span class="museum-badge">Version enrichie</span><h3>Musée 3D DIMA MAGHRIB</h3><p>Une seconde expérience 3D avec interface multilingue, radar, catalogue des œuvres et navigation entre les époques.</p><div class="museum-actions"><a class="museum-link" href="mus_e_3d_du_football_marocain_v2.html">Entrer dans la version 2</a></div></article>
+		</div></div></section>
+		<section class="section about" id="apropos"><div class="about-panel"><span class="eyebrow">À propos de ce voyage</span><h2>Un patrimoine à partager</h2><p>Cette page est une invitation à découvrir la diversité du patrimoine marocain : ses monuments, ses savoir-faire et les traditions qui continuent de vivre au présent.</p><p>Du nord méditerranéen au Sahara, le Maroc est une mosaïque de paysages et de cultures, unie par l’hospitalité et le goût du partage.</p></div><div><span class="eyebrow">Le Maroc en quelques repères</span><h2>Une mosaïque culturelle</h2><p class="intro-copy">La richesse du pays se découvre autant dans ses sites historiques que dans les langues, les fêtes et les traditions de ses habitants.</p><div class="facts"><div class="fact"><strong>Rabat</strong><span>Capitale du royaume</span></div><div class="fact"><strong>Arabe &amp; amazighe</strong><span>Langues officielles</span></div><div class="fact"><strong>Atlantique &amp; Méditerranée</strong><span>Deux façades maritimes</span></div><div class="fact"><strong>Patrimoine vivant</strong><span>À découvrir partout</span></div></div></div></section>
+		<section class="practical" id="pratique"><div class="section"><div class="section-heading"><span class="eyebrow">Avant de partir</span><h2>Info pratique</h2><p>Quelques conseils pour préparer une découverte respectueuse et agréable.</p></div><div class="practical-grid"><article class="tip"><span class="icon" aria-hidden="true">◷</span><h3>Quand visiter ?</h3><p>Le printemps et l’automne offrent souvent des températures agréables. Le climat varie selon les régions et l’altitude.</p></article><article class="tip"><span class="icon" aria-hidden="true">⌖</span><h3>Se déplacer</h3><p>Train, bus et taxis relient les principales villes. Dans les médinas, prenez le temps de marcher et de vous orienter.</p></article><article class="tip"><span class="icon" aria-hidden="true">♡</span><h3>Voyager avec respect</h3><p>Demandez l’autorisation avant de photographier une personne et adoptez une tenue adaptée lors des visites de lieux de culte.</p></article></div></div></section>
+	</main>
+	<footer><strong>Maroc, mémoire vivante</strong><br>Un regard sur l’histoire, l’art et le patrimoine du Maroc.</footer>
+	<script>
+		(() => {
+			const svgNamespace = "http://www.w3.org/2000/svg";
+			const svg = document.querySelector("#motif-canvas");
+			const svgTitle = document.querySelector("#motif-title");
+			const svgDescription = document.querySelector("#motif-description");
+			const motifButtons = [...document.querySelectorAll(".motif-option")];
+			const paletteButtons = [...document.querySelectorAll(".palette-option")];
+			const primaryColor = document.querySelector("#color-primary");
+			const accentColor = document.querySelector("#color-accent");
+			const groundColor = document.querySelector("#color-ground");
+			const constructionToggle = document.querySelector("#show-guides");
+			const explosionSlider = document.querySelector("#explode-slider");
+			const explosionOutput = document.querySelector("#explode-value");
+			const previewFrame = document.querySelector("#preview-frame");
+			const previewMode = document.querySelector("#preview-mode");
+			const status = document.querySelector("#atelier-status");
+			const motifDetails = {
+				8: "Une étoile à huit branches, construite autour d’un centre et de formes répétées.",
+				12: "Une étoile à douze branches : davantage d’axes font apparaître un rythme plus dense.",
+				16: "Une rosace à seize branches : des symétries rapprochées dessinent un réseau plus fin."
+			};
+			const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+			function svgElement(name, attributes = {}) {
+				const element = document.createElementNS(svgNamespace, name);
+				for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+				return element;
+			}
+
+			function starPoints(arms, outerRadius, innerRadius, rotation, centerX, centerY) {
+				const points = [];
+				for (let index = 0; index < arms * 2; index++) {
+					const angle = (index * Math.PI / arms) - Math.PI / 2 + rotation;
+					const radius = index % 2 === 0 ? outerRadius : innerRadius;
+					points.push(`${(centerX + Math.cos(angle) * radius).toFixed(2)},${(centerY + Math.sin(angle) * radius).toFixed(2)}`);
+				}
+				return points.join(" ");
+			}
+
+			function addStar(group, arms, radius, fill, rotation, centerX, centerY, ground, strokeWidth) {
+				group.append(svgElement("polygon", {
+					points: starPoints(arms, radius, radius * .62, rotation, centerX, centerY),
+					fill,
+					stroke: ground,
+					"stroke-width": strokeWidth,
+					"stroke-linejoin": "round"
+				}));
+			}
+
+			function drawMotif() {
+				const arms = Number(motifButtons.find(button => button.getAttribute("aria-pressed") === "true").dataset.arms);
+				const primary = primaryColor.value;
+				const accent = accentColor.value;
+				const ground = groundColor.value;
+				const offset = Number(explosionSlider.value) * .55;
+				const title = `Motif de zellige à ${arms} branches`;
+				svgTitle.textContent = title;
+				svgDescription.textContent = `${title}, affiché avec les couleurs choisies${constructionToggle.checked ? " et ses lignes de construction" : ""}.`;
+				document.querySelector("#motif-detail").textContent = motifDetails[arms];
+				explosionOutput.value = `${explosionSlider.value} %`;
+				explosionOutput.textContent = `${explosionSlider.value} %`;
+
+				for (const child of [...svg.children].slice(3)) child.remove();
+				svg.querySelector("rect").setAttribute("fill", ground);
+
+				const repeats = svgElement("g", { opacity: ".28", "aria-hidden": "true" });
+				for (const [x, y] of [[85, 85], [415, 85], [85, 415], [415, 415]]) {
+					addStar(repeats, arms, 73, primary, 0, x, y, ground, 5);
+					addStar(repeats, arms, 42, accent, Math.PI / arms, x, y, ground, 4);
+				}
+				svg.append(repeats);
+
+				const layers = [
+					{ radius: 210, color: primary, rotation: 0, shift: -offset },
+					{ radius: 158, color: accent, rotation: Math.PI / arms, shift: offset * .25 },
+					{ radius: 108, color: primary, rotation: 0, shift: offset * .65 }
+				];
+				const rosette = svgElement("g", { "aria-hidden": "true" });
+				for (const layer of layers) {
+					const layerGroup = svgElement("g", { transform: `translate(0 ${layer.shift})` });
+					addStar(layerGroup, arms, layer.radius, layer.color, layer.rotation, 250, 250, ground, 8);
+					rosette.append(layerGroup);
+				}
+				rosette.append(svgElement("circle", {
+					cx: 250,
+					cy: 250 + offset,
+					r: 25,
+					fill: accent,
+					stroke: ground,
+					"stroke-width": 8
+				}));
+				svg.append(rosette);
+
+				const guides = svgElement("g", {
+					class: "construction-lines",
+					"aria-hidden": "true",
+					...(constructionToggle.checked ? {} : { hidden: "" })
+				});
+				for (const radius of [52, 104, 158, 210]) {
+					guides.append(svgElement("circle", {
+						cx: 250,
+						cy: 250,
+						r: radius,
+						fill: "none",
+						stroke: primary,
+						"stroke-width": 1.5,
+						"stroke-dasharray": "5 7",
+						opacity: ".8"
+					}));
+				}
+				for (let index = 0; index < arms * 2; index++) {
+					const angle = (index * Math.PI / arms) - Math.PI / 2;
+					guides.append(svgElement("line", {
+						x1: 250,
+						y1: 250,
+						x2: 250 + Math.cos(angle) * 218,
+						y2: 250 + Math.sin(angle) * 218,
+						stroke: primary,
+						"stroke-width": 1,
+						"stroke-dasharray": "4 6",
+						opacity: ".55"
+					}));
+				}
+				svg.append(guides);
+				status.textContent = `${title}${previewFrame.dataset.view === "relief" ? ", en relief simulé" : ""}${constructionToggle.checked ? ", tracé visible" : ""}.`;
+			}
+
+			for (const button of motifButtons) {
+				button.addEventListener("click", () => {
+					for (const option of motifButtons) option.setAttribute("aria-pressed", String(option === button));
+					drawMotif();
+				});
+			}
+			for (const button of paletteButtons) {
+				button.addEventListener("click", () => {
+					for (const option of paletteButtons) option.setAttribute("aria-pressed", String(option === button));
+					primaryColor.value = button.dataset.primary;
+					accentColor.value = button.dataset.accent;
+					groundColor.value = button.dataset.ground;
+					drawMotif();
+				});
+			}
+			for (const input of [primaryColor, accentColor, groundColor]) {
+				input.addEventListener("input", () => {
+					for (const option of paletteButtons) option.setAttribute("aria-pressed", "false");
+					drawMotif();
+				});
+			}
+
+			document.querySelector("#view-flat").addEventListener("click", () => {
+				previewFrame.dataset.view = "flat";
+				document.querySelector("#view-flat").setAttribute("aria-pressed", "true");
+				document.querySelector("#view-relief").setAttribute("aria-pressed", "false");
+				previewMode.textContent = "Vue 2D";
+				drawMotif();
+			});
+			document.querySelector("#view-relief").addEventListener("click", () => {
+				previewFrame.dataset.view = "relief";
+				document.querySelector("#view-flat").setAttribute("aria-pressed", "false");
+				document.querySelector("#view-relief").setAttribute("aria-pressed", "true");
+				previewMode.textContent = "Relief simulé";
+				drawMotif();
+			});
+			constructionToggle.addEventListener("change", drawMotif);
+			explosionSlider.addEventListener("input", drawMotif);
+
+			document.querySelector("#assemble-motif").addEventListener("click", () => {
+				if (prefersReducedMotion.matches) {
+					explosionSlider.value = "0";
+					drawMotif();
+					status.textContent = "Mosaïque assemblée.";
+					return;
+				}
+				const startValue = Number(explosionSlider.value) || 32;
+				explosionSlider.value = String(startValue);
+				const startTime = performance.now();
+				function animateAssembly(now) {
+					const progress = Math.min((now - startTime) / 850, 1);
+					explosionSlider.value = String(Math.round(startValue * (1 - progress)));
+					drawMotif();
+					if (progress < 1) requestAnimationFrame(animateAssembly);
+					else status.textContent = "Mosaïque assemblée.";
+				}
+				requestAnimationFrame(animateAssembly);
+			});
+
+			document.querySelector("#export-motif").addEventListener("click", () => {
+				try {
+					const exportSvg = svg.cloneNode(true);
+					exportSvg.setAttribute("xmlns", svgNamespace);
+					const blob = new Blob([new XMLSerializer().serializeToString(exportSvg)], { type: "image/svg+xml;charset=utf-8" });
+					const url = URL.createObjectURL(blob);
+					const link = document.createElement("a");
+					link.href = url;
+					link.download = "motif-zellige-marocain.svg";
+					document.body.append(link);
+					link.click();
+					link.remove();
+					window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+					status.textContent = "Le motif vectoriel a été téléchargé.";
+				} catch (error) {
+					console.error("Impossible d’exporter le motif de zellige.", error);
+					status.textContent = "L’export a échoué. Réessayez ou utilisez la fonction d’impression du navigateur.";
+				}
+			});
+
+			drawMotif();
+		})();
+	</script>
+</body>
+</html>

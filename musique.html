@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="Explorez les musiques du Maroc : Gnaoua, arabo-andalouse, Malhoun, chants amazighs, Aïta et traditions soufies.">
+	<meta name="theme-color" content="#355747">
+	<title>Musiques du Maroc — Maroc, mémoire vivante</title>
+	<link rel="stylesheet" href="assistant.css">
+	<script src="assistant.js" defer></script>
+	<style>
+		:root{--red:#a9362b;--red-dark:#79251f;--green:#355747;--green-dark:#263f34;--gold:#c99a48;--cream:#f7f1e5;--paper:#fffdf8;--ink:#29261f;--muted:#665f55;--line:#e6dccb;--serif:Georgia,"Times New Roman",serif;--sans:"Trebuchet MS",Arial,sans-serif}
+		*{box-sizing:border-box}
+		html{scroll-behavior:smooth;scroll-padding-top:95px}
+		body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.7 var(--sans)}
+		a{color:inherit}
+		a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+		.skip-link{position:absolute;z-index:20;top:8px;left:8px;padding:10px 14px;background:#fff;color:var(--green-dark);transform:translateY(-150%)}
+		.skip-link:focus{transform:translateY(0)}
+		.topline{height:5px;background:linear-gradient(90deg,var(--green) 0 33%,var(--cream) 33% 66%,var(--red) 66%)}
+		header{position:sticky;top:0;z-index:10;background:rgba(255,253,248,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+		.nav-wrap{width:min(1160px,calc(100% - 40px));min-height:74px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px}
+		.brand{display:flex;align-items:center;gap:11px;max-width:100%;color:var(--red-dark);font:700 1.08rem var(--serif);text-decoration:none}
+		.brand-mark{width:35px;height:35px;flex:none;display:grid;place-items:center;border:2px solid var(--red);color:var(--red);transform:rotate(45deg)}
+		.brand-mark span{transform:rotate(-45deg)}
+		nav{display:flex;align-items:center;gap:clamp(12px,2vw,24px)}
+		nav a{font-size:.84rem;font-weight:700;text-decoration:none}
+		nav a:hover,nav a[aria-current=page]{color:var(--red)}
+		.wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+		.hero{padding:55px 0 65px;background:var(--green-dark);color:#fff}
+		.hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:54px;align-items:center}
+		.eyebrow{color:#e8c67f;font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+		h1,h2,h3{font-family:var(--serif)}
+		h1{max-width:660px;margin:12px 0 18px;font-size:clamp(2.8rem,6vw,5.25rem);font-weight:500;line-height:1.02}
+		.hero p{max-width:590px;margin:0;color:#e9e9df;font-size:1.05rem}
+		.hero-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}
+		.button{display:inline-flex;align-items:center;gap:10px;padding:11px 17px;background:var(--gold);color:#241e15;font-size:.88rem;font-weight:700;text-decoration:none}
+		.button.secondary{border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff}
+		.hero figure{position:relative;margin:0}
+		.hero figure:after{position:absolute;z-index:0;inset:14px -14px -14px 14px;border:1px solid var(--gold);content:""}
+		.hero img{position:relative;z-index:1;display:block;width:100%;height:370px;object-fit:cover;object-position:center 55%}
+		.hero figcaption{position:relative;z-index:1;padding:8px 0 0;color:#e9e9df;font-size:.76rem}
+		.intro{padding:52px 0 22px;text-align:center}
+		.intro h2,.section-heading h2{margin:8px 0 12px;color:var(--red-dark);font-size:clamp(2rem,4vw,3rem);font-weight:500;line-height:1.13}
+		.intro p{max-width:830px;margin:0 auto;color:var(--muted)}
+		.contents{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:24px 0 40px}
+		.contents a{padding:7px 12px;border:1px solid var(--line);background:#faf6ee;color:var(--green-dark);font-size:.84rem;font-weight:700;text-decoration:none}
+		.contents a:hover{border-color:var(--gold)}
+		.catalog{padding-bottom:72px}
+		.section-heading{margin-bottom:25px;text-align:center}
+		.section-heading .eyebrow{color:var(--red)}
+		.section-heading p{margin:0;color:var(--muted)}
+		.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+		.music-card{min-width:0;background:#fff;border:1px solid var(--line);border-top:3px solid var(--gold)}
+		.music-card h3{margin:0;color:var(--red-dark);font-size:1.6rem;line-height:1.2}
+		.card-body{padding:22px 24px 25px}
+		.music-figure{margin:0;background:#f8f4ec}
+		.card-image{display:block;width:100%;height:220px;object-fit:cover;background:var(--cream)}
+		.music-figure figcaption{padding:6px 12px;color:var(--muted);font-size:.72rem;line-height:1.5}
+		.music-figure figcaption a{color:var(--green-dark);text-underline-offset:2px}
+		.card-intro{margin:8px 0 17px;color:var(--muted);font-size:.92rem}
+		.tags{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px;padding:0;list-style:none}
+		.tags li{padding:3px 9px;border-radius:20px;background:#e8eee8;color:var(--green-dark);font-size:.73rem;font-weight:700}
+		.details{display:grid;gap:12px;margin:0}
+		.details div{padding:11px 13px;background:#faf7f0;border-left:2px solid var(--green)}
+		.details dt{margin-bottom:2px;color:var(--red-dark);font-size:.79rem;font-weight:700}
+		.details dd{margin:0;color:#514b43;font-size:.88rem}
+		.listening{margin-top:17px;padding:14px;background:#f5f0e6}
+		.listening h4{margin:0 0 7px;color:var(--green-dark);font-size:.91rem}
+		.listening p{margin:0 0 8px;color:#514b43;font-size:.84rem}
+		.listening audio{display:block;width:100%;max-width:100%;height:42px}
+		.listening a{color:var(--green-dark);font-weight:700;text-underline-offset:3px}
+		.license{display:block;margin-top:8px;color:var(--muted);font-size:.72rem}
+		.note{margin-top:24px;padding:17px 20px;border-left:3px solid var(--gold);background:var(--cream);color:#514b43;font-size:.87rem}
+		.references{margin-top:34px;padding:24px 26px;background:#f5f0e6;border-top:3px solid var(--green)}
+		.references h2{margin:0 0 9px;color:var(--green-dark);font-size:1.45rem}
+		.reference-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;padding-left:20px;margin:0}
+		.reference-list li{font-size:.87rem}
+		.reference-list a{color:var(--green-dark);font-weight:700;text-underline-offset:3px}
+		footer{padding:25px 20px;background:#252a25;color:#e9e3d8;text-align:center;font-size:.85rem}
+		footer strong{color:#e7c67f;font-family:var(--serif)}
+		footer a{color:#fff}
+		@media(max-width:800px){.nav-wrap{padding:12px 0;align-items:flex-start;flex-direction:column;gap:10px}nav{width:100%;overflow-x:auto;padding:3px 0 7px}nav a{white-space:nowrap}.hero-grid{grid-template-columns:1fr;gap:32px}.hero img{height:min(62vw,390px)}}
+		@media(max-width:600px){.wrap,.nav-wrap{width:calc(100% - 32px)}.hero{padding:42px 0 50px}.hero-grid{gap:26px}.hero img{height:270px}.hero figure:after{right:0}.intro{padding-top:40px}.cards,.reference-list{grid-template-columns:1fr}.contents{justify-content:flex-start}.card-body{padding:20px}.card-image{height:205px}}
+		@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+	</style>
+</head>
+<body>
+	<a class="skip-link" href="#contenu">Aller au contenu principal</a>
+	<div class="topline" aria-hidden="true"></div>
+	<header>
+		<div class="nav-wrap">
+			<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span>✦</span></span> Maroc, mémoire vivante</a>
+			<nav aria-label="Navigation principale">
+				<a href="index.html">Accueil</a>
+				<a href="culture.html">Arts &amp; cultures</a>
+				<a href="carte.html">Carte interactive</a>
+				<a href="#page-title" aria-current="page">Musiques</a>
+				<a href="#gnawa">Gnaoua</a>
+				<a href="#amazigh">Musiques amazighes</a>
+				<a href="#malhun">Malhoun</a>
+			</nav>
+		</div>
+	</header>
+	<main id="contenu">
+		<section class="hero" aria-labelledby="page-title">
+			<div class="wrap hero-grid">
+				<div>
+					<span class="eyebrow">Des voix, des rythmes et des mémoires</span>
+					<h1 id="page-title">Les musiques du Maroc</h1>
+					<p>Du guembri des maâlems gnaoua aux noubas arabo-andalouses, des poésies du Malhoun aux chants amazighs et à l’Aïta, les musiques marocaines racontent des régions, des histoires et des rencontres.</p>
+					<div class="hero-links">
+						<a class="button" href="#repertoires">Explorer les répertoires <span aria-hidden="true">↓</span></a>
+						<a class="button secondary" href="culture.html">Découvrir toutes les cultures</a>
+					</div>
+				</div>
+				<figure>
+					<img src="images/musique-gnawa.jpg" alt="Le musicien marocain Majid Bekkas, figure de la musique gnaoua" fetchpriority="high">
+					<figcaption>Musiciens, poètes et maîtres transmettent des répertoires vivants.</figcaption>
+				</figure>
+			</div>
+		</section>
+		<section class="intro wrap" id="repertoires" aria-labelledby="intro-title">
+			<span class="eyebrow" style="color:var(--red)">Une mosaïque de traditions</span>
+			<h2 id="intro-title">Écouter par style, région et histoire</h2>
+			<p>Ces traditions se croisent et se transforment : les villes impériales sont des carrefours musicaux, tandis que les fêtes et les veillées font vivre des répertoires propres à chaque région. Les lecteurs audio sont proposés lorsque les droits de l’enregistrement sont clairement établis ; les autres liens renvoient à des ressources d’écoute documentées.</p>
+			<nav class="contents" aria-label="Sommaire des styles musicaux">
+				<a href="#ala">Arabo-andalouse</a>
+				<a href="#gnawa">Gnaoua</a>
+				<a href="#amazigh">Musiques amazighes</a>
+				<a href="#malhun">Malhoun</a>
+				<a href="#aita">Aïta et chaâbi</a>
+				<a href="#soufi">Répertoires soufis</a>
+			</nav>
+		</section>
+		<section class="catalog wrap" aria-labelledby="catalog-title">
+			<div class="section-heading">
+				<span class="eyebrow">Traditions et créations</span>
+				<h2 id="catalog-title">Six univers musicaux</h2>
+				<p>Pour chaque style : ses ancrages, ses caractéristiques et quelques noms pour commencer l’écoute.</p>
+			</div>
+			<div class="cards">
+				<article class="music-card" id="ala">
+					<figure class="music-figure">
+						<img class="card-image" src="images/salon-zellige.png" alt="Salon marocain dont le zellige et le bois sculpté évoquent l’art des villes impériales" loading="lazy" decoding="async">
+						<figcaption>Photo partagée par l’équipe du site : décor de zellige et de bois sculpté.</figcaption>
+					</figure>
+					<div class="card-body">
+						<h3>Al-âla : musique arabo-andalouse</h3>
+						<p class="card-intro">Un répertoire savant où poésie chantée et ensembles instrumentaux suivent une architecture musicale précise.</p>
+						<ul class="tags"><li>Fès</li><li>Tétouan</li><li>Rabat</li><li>Nouba</li></ul>
+						<dl class="details">
+							<div><dt>Origines et histoire</dt><dd>Héritière d’échanges entre le Maghreb et al-Andalus, cette tradition se développe dans les villes marocaines au fil des siècles et se transmet au sein d’orchestres et d’écoles.</dd></div>
+							<div><dt>Son et instruments</dt><dd>La nouba enchaîne plusieurs mouvements rythmiques. L’oud, le rebab, le qanun, le violon et le tambour sur cadre accompagnent des poèmes en arabe classique.</dd></div>
+							<div><dt>Répertoire à découvrir</dt><dd>Les noubas et leurs mizân-s, notamment la nouba Raml al-Mâya, sont au cœur des traditions de Fès et de Tétouan. Parmi les figures associées au renouveau du genre : Haj Abdelkrim Raïs et Mohamed Briouel.</dd></div>
+						</dl>
+						<div class="listening">
+							<h4>Écoute documentée</h4>
+							<p><a href="https://www.bnf.fr/fr/mediatheque">Explorer les collections sonores de la BnF</a> et rechercher « musique arabo-andalouse Maroc ».</p>
+							<span class="license">Aucun fichier MP3 téléchargeable n’est intégré ici sans licence de réutilisation vérifiée.</span>
+						</div>
+					</div>
+				</article>
+				<article class="music-card" id="gnawa">
+					<figure class="music-figure">
+						<img class="card-image" src="images/musique-gnawa.jpg" alt="Le musicien marocain Majid Bekkas, figure de la musique gnaoua" loading="lazy" decoding="async">
+						<figcaption>Majid Bekkas — Octagon, <a href="https://commons.wikimedia.org/wiki/File:Majid_Bekkas.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</figcaption>
+					</figure>
+					<div class="card-body">
+						<h3>Gnaoua : le guembri et les qraqeb</h3>
+						<p class="card-intro">Musique, chants, pratiques confrériques et rituels forment un patrimoine vivant, à la fois spirituel et populaire.</p>
+						<ul class="tags"><li>Essaouira</li><li>Marrakech</li><li>Rabat</li><li>Lila</li></ul>
+						<dl class="details">
+							<div><dt>Origines et histoire</dt><dd>Issue d’histoires africaines, de déplacements forcés et de rencontres arabo-amazighes, la culture gnaoua se constitue au Maroc autour de confréries. L’UNESCO l’inscrit sur sa liste représentative en 2019.</dd></div>
+							<div><dt>Son et instruments</dt><dd>Le guembri, luth à trois cordes, mène le motif grave ; les qraqeb métalliques en dessinent les pulsations. Le chant responsorial et le tbel complètent les ensembles.</dd></div>
+							<div><dt>Répertoire et maîtres</dt><dd>Les suites et chants d’une lila alternent invocations, rythmes et réponses chorales. Maâlem Mahmoud Guinia, Maâlem Abdeslam Alikkane et Majid Bekkas figurent parmi les musiciens qui ont fait connaître ces univers.</dd></div>
+						</dl>
+						<div class="listening">
+							<h4>Extrait MP3 · performance gnaoua (25 s)</h4>
+							<audio controls preload="none" aria-label="Écouter un extrait de musique gnaoua">
+								<source src="images/extrait-gnawa.mp3" type="audio/mpeg">
+								Votre navigateur ne prend pas en charge la lecture audio.
+							</audio>
+							<a href="images/extrait-gnawa.mp3" download>Télécharger l’extrait MP3</a>
+							<span class="license">Extrait de « Gnawa Marrakesh London — Street Performers », Street Performers, <a href="https://commons.wikimedia.org/wiki/File:Gnawa_Marrakesh_London_-_Street_Performers_-_Moroccan_Music.webm">Wikimedia Commons</a>, licence <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Extrait adapté et crédité.</span>
+							<p><a href="https://ich.unesco.org/fr/RL/gnawa-01170">Écouter et en apprendre davantage auprès de l’UNESCO</a>.</p>
+						</div>
+					</div>
+				</article>
+				<article class="music-card" id="amazigh">
+					<figure class="music-figure">
+						<img class="card-image" src="images/ribab-maroc.jpg" alt="Archet et ribab, instrument à cordes du sud marocain" loading="lazy" decoding="async">
+						<figcaption>Ribab du sud marocain — Pierre André Leclercq, <a href="https://commons.wikimedia.org/wiki/File:Archet_fu_Ribab_instrument_du_sud-marocain.png">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+					</figure>
+					<div class="card-body">
+						<h3>Musiques amazighes : ahwach, ahidous et rwaïs</h3>
+						<p class="card-intro">Un vaste ensemble de chants et de poésies amazighes, dont la forme dépend des régions, des communautés et des moments de rassemblement.</p>
+						<ul class="tags"><li>Souss</li><li>Haut Atlas</li><li>Moyen Atlas</li><li>Rif</li></ul>
+						<dl class="details">
+							<div><dt>Origines et régions</dt><dd>Ces traditions orales sont transmises à travers les générations. L’ahwach est associé notamment au Souss et au Haut Atlas ; l’ahidous au Moyen Atlas ; les rwaïs au monde musical du Souss.</dd></div>
+							<div><dt>Son et instruments</dt><dd>Chants en tachelhit, tarifit ou tamazight, poésie dialoguée, bendir et rythmes collectifs. Les formations, les pas et les instruments changent d’une région à l’autre.</dd></div>
+							<div><dt>Voix et styles célèbres</dt><dd>Les rwaïs chantent la poésie accompagnée du lotar et du rebab. Raïs Lhaj Belaïd a marqué l’histoire de la chanson du Souss ; l’ahwach et l’ahidous restent au cœur de nombreuses fêtes et célébrations.</dd></div>
+						</dl>
+						<div class="listening">
+							<h4>Écoute documentée</h4>
+							<p><a href="https://www.ircam.ma/">Explorer les ressources de l’IRCAM</a> sur les chants, la langue et la poésie amazighes.</p>
+							<span class="license">Les enregistrements de chants communautaires ne sont pas repris en MP3 sans autorisation vérifiable des interprètes.</span>
+						</div>
+					</div>
+				</article>
+				<article class="music-card" id="malhun">
+					<figure class="music-figure">
+						<img class="card-image" src="images/malhun-houcine-toulali.jpg" alt="Portrait de Haj Houcine Toulali, grand interprète du Malhoun" loading="lazy" decoding="async">
+						<figcaption>Haj Houcine Toulali — Anass Sedrati, <a href="https://commons.wikimedia.org/wiki/File:Houcine_Toulali.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+					</figure>
+					<div class="card-body">
+						<h3>Malhoun : la poésie mise en musique</h3>
+						<p class="card-intro">Un art populaire poético-musical où le texte, la voix, les instruments et la mise en scène racontent la société marocaine.</p>
+						<ul class="tags"><li>Meknès</li><li>Fès</li><li>Marrakech</li><li>Inscrit à l’UNESCO en 2023</li></ul>
+						<dl class="details">
+							<div><dt>Origines et histoire</dt><dd>La tradition se développe notamment dans les villes et les milieux artisanaux. Apprentis chanteurs, musiciens, copistes et luthiers ont contribué à transmettre un répertoire ancien.</dd></div>
+							<div><dt>Son et instruments</dt><dd>Les qçaydes sont chantées en arabe marocain, parfois en hébreu. Oud, violon, rebab et petits tambours accompagnent les textes, qui peuvent être épiques, amoureux, sociaux, religieux ou humoristiques.</dd></div>
+							<div><dt>Figures et répertoire</dt><dd>Haj Houcine Toulali est une voix majeure du Malhoun. Les qçaydes et les refrains narratifs sont aujourd’hui interprétés dans des conservatoires, des festivals et des rencontres familiales.</dd></div>
+						</dl>
+						<div class="listening">
+							<h4>Écoute officielle</h4>
+							<p><a href="https://ich.unesco.org/fr/RL/le-malhoun-un-art-poetico-musical-populaire-01592">Voir le film de l’UNESCO et consulter la fiche du Malhoun</a>.</p>
+							<span class="license">La vidéo et le son restent hébergés par l’UNESCO ; ce site ne propose pas de copie MP3 non autorisée.</span>
+						</div>
+					</div>
+				</article>
+				<article class="music-card" id="aita">
+					<figure class="music-figure">
+						<img class="card-image" src="images/danse-ahwach.jpg" alt="Un groupe chante et danse l’ahwach à Ouarzazate" loading="lazy" decoding="async">
+						<figcaption>Ahwach à Ouarzazate — Maaloumaziz, <a href="https://commons.wikimedia.org/wiki/File:Ahwach_music_dance_in_Ouarzazate_Morocco.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+					</figure>
+					<div class="card-body">
+						<h3>Aïta et chaâbi : chants populaires</h3>
+						<p class="card-intro">Des chants de fête et de récit social, des campagnes du centre-ouest aux scènes urbaines et aux mariages.</p>
+						<ul class="tags"><li>Abda-Doukkala</li><li>Chaouia</li><li>Casablanca</li><li>XXe siècle à aujourd’hui</li></ul>
+						<dl class="details">
+							<div><dt>Origines et régions</dt><dd>L’Aïta, littéralement « l’appel », est une tradition chantée issue notamment des plaines atlantiques. Le chaâbi urbain se nourrit de ces répertoires ruraux, mais aussi d’influences citadines et modernes.</dd></div>
+							<div><dt>Son et interprétation</dt><dd>La voix expressive, les réponses du chœur et les rythmes de bendir et de violon sont caractéristiques de nombreuses formes d’Aïta. Les ensembles chaâbi associent souvent instruments acoustiques et amplifiés.</dd></div>
+							<div><dt>Figures célèbres</dt><dd>Hajja Hamdaouia et Fatna Bent Lhoucine ont marqué l’Aïta ; l’orchestre Nass El Ghiwane a renouvelé la chanson populaire urbaine à Casablanca à partir des années 1970.</dd></div>
+						</dl>
+						<div class="listening">
+							<h4>Écoute et archives</h4>
+							<p><a href="https://www.bnf.fr/fr/mediatheque">Consulter les archives sonores de la BnF</a> pour les collectes musicales du Maghreb, ou explorer les ressources culturelles de l’<a href="https://www.ircam.ma/">IRCAM</a>.</p>
+							<span class="license">Les morceaux commerciaux de chaâbi ne sont pas distribués ici en MP3 sans accord des ayants droit.</span>
+						</div>
+					</div>
+				</article>
+				<article class="music-card" id="soufi">
+					<figure class="music-figure">
+						<img class="card-image" src="images/salon-zellige.png" alt="Décor d’un salon marocain traditionnel" loading="lazy" decoding="async">
+						<figcaption>Salon marocain : décor transmis au fil des générations.</figcaption>
+					</figure>
+					<div class="card-body">
+						<h3>Répertoires soufis : Issawa et Hamadcha</h3>
+						<p class="card-intro">Des chants de louange et des rythmes collectifs liés à des confréries, aux pèlerinages, aux moussems et à la vie des villes.</p>
+						<ul class="tags"><li>Meknès</li><li>Fès</li><li>Salé</li><li>Louanges et dhikr</li></ul>
+						<dl class="details">
+							<div><dt>Origines et histoire</dt><dd>Les confréries Issawa sont liées à la figure de Mohammed ben Aïssa (XVIe siècle) et à Meknès. Les Hamadcha s’enracinent dans l’histoire religieuse des villes et de leurs sanctuaires.</dd></div>
+							<div><dt>Son et instruments</dt><dd>Les invocations et les chants de louange s’accompagnent, selon les ensembles et les contextes, de ghaita, de tambours, de bendir et de percussions métalliques.</dd></div>
+							<div><dt>Spécificité</dt><dd>La musique accompagne des rassemblements et des pratiques spirituelles. Les cérémonies sont des contextes religieux et communautaires, pas de simples spectacles ; les répertoires et usages diffèrent selon les confréries.</dd></div>
+						</dl>
+						<div class="listening">
+							<h4>Écoute respectueuse</h4>
+							<p><a href="https://ich.unesco.org/fr/etat/maroc-MA">Parcourir les notices UNESCO sur le patrimoine vivant du Maroc</a> et leurs ressources documentaires.</p>
+							<span class="license">Les enregistrements rituels ne sont pas copiés ici ; privilégiez les sources autorisées et le contexte présenté par les communautés.</span>
+						</div>
+					</div>
+				</article>
+			</div>
+			<p class="note"><strong>À propos des extraits :</strong> le court MP3 Gnaoua ci-dessus est adapté d’un enregistrement sous licence Creative Commons BY 3.0 et crédité. Pour les autres styles, les liens mènent aux ressources officielles : les fichiers MP3 de morceaux protégés ne sont pas reproduits sans autorisation.</p>
+			<section class="references" aria-labelledby="references-title">
+				<h2 id="references-title">Sources et pistes pour approfondir</h2>
+				<ul class="reference-list">
+					<li><a href="https://ich.unesco.org/fr/RL/gnawa-01170">UNESCO — Gnaoua</a>, inscription, description et film.</li>
+					<li><a href="https://ich.unesco.org/fr/RL/le-malhoun-un-art-poetico-musical-populaire-01592">UNESCO — Malhoun</a>, poésie, instruments et transmission.</li>
+					<li><a href="https://ich.unesco.org/fr/etat/maroc-MA">UNESCO — patrimoine immatériel du Maroc</a>, notices et répertoires.</li>
+					<li><a href="https://www.ircam.ma/">IRCAM</a>, langue et culture amazighes.</li>
+					<li><a href="https://www.bnf.fr/fr/mediatheque">Bibliothèque nationale de France</a>, médiathèque et archives sonores.</li>
+					<li><a href="https://commons.wikimedia.org/wiki/File:Gnawa_Marrakesh_London_-_Street_Performers_-_Moroccan_Music.webm">Wikimedia Commons — source de l’extrait gnaoua</a> et informations de licence.</li>
+				</ul>
+			</section>
+		</section>
+	</main>
+	<footer><strong>Maroc, mémoire vivante</strong><br><a href="index.html">Retour à l’accueil</a> · <a href="culture.html">Arts &amp; cultures</a></footer>
+</body>
+</html>

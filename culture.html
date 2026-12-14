@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="Explorez les arts et cultures du Maroc par région et période : artisanat, musique, danse, vêtements, langues et architecture.">
+	<meta name="theme-color" content="#355747">
+	<title>Arts &amp; cultures du Maroc — Maroc, mémoire vivante</title>
+	<link rel="stylesheet" href="assistant.css">
+	<script src="assistant.js" defer></script>
+	<style>
+		:root{--red:#a9362b;--red-dark:#79251f;--green:#355747;--green-dark:#263f34;--gold:#c99a48;--cream:#f7f1e5;--paper:#fffdf8;--ink:#29261f;--muted:#665f55;--line:#e6dccb;--serif:Georgia,"Times New Roman",serif;--sans:"Trebuchet MS",Arial,sans-serif}
+		*{box-sizing:border-box}
+		html{scroll-behavior:smooth;scroll-padding-top:95px}
+		body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.7 var(--sans)}
+		a{color:inherit}
+		a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+		.skip-link{position:absolute;z-index:20;top:8px;left:8px;padding:10px 14px;background:#fff;color:var(--green-dark);transform:translateY(-150%)}
+		.skip-link:focus{transform:translateY(0)}
+		.topline{height:5px;background:linear-gradient(90deg,var(--green) 0 33%,var(--cream) 33% 66%,var(--red) 66%)}
+		header{position:sticky;top:0;z-index:10;background:rgba(255,253,248,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+		.nav-wrap{width:min(1160px,calc(100% - 40px));min-height:74px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px}
+		.brand{display:flex;align-items:center;gap:11px;max-width:100%;color:var(--red-dark);font:700 1.08rem var(--serif);text-decoration:none}
+		.brand-mark{width:35px;height:35px;flex:none;display:grid;place-items:center;border:2px solid var(--red);color:var(--red);transform:rotate(45deg)}
+		.brand-mark span{transform:rotate(-45deg)}
+		nav{display:flex;align-items:center;gap:clamp(12px,2vw,24px)}
+		nav a{font-size:.84rem;font-weight:700;text-decoration:none}
+		nav a:hover,nav a[aria-current=page]{color:var(--red)}
+		.wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+		.hero{padding:55px 0 65px;background:var(--green-dark);color:#fff}
+		.hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:54px;align-items:center}
+		.eyebrow{color:#e8c67f;font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+		h1,h2,h3{font-family:var(--serif)}
+		h1{max-width:660px;margin:12px 0 18px;font-size:clamp(2.8rem,6vw,5.25rem);font-weight:500;line-height:1.02}
+		.hero p{max-width:590px;margin:0;color:#e9e9df;font-size:1.05rem}
+		.hero-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}
+		.button{display:inline-flex;align-items:center;gap:10px;padding:11px 17px;background:var(--gold);color:#241e15;font-size:.88rem;font-weight:700;text-decoration:none}
+		.button:hover{background:#e3ba70}
+		.button.secondary{border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff}
+		.hero figure{position:relative;margin:0}
+		.hero figure:after{position:absolute;z-index:0;inset:14px -14px -14px 14px;border:1px solid var(--gold);content:""}
+		.hero img{position:relative;z-index:1;display:block;width:100%;height:380px;object-fit:cover;object-position:center 55%}
+		.hero figcaption{position:relative;z-index:1;padding:8px 0 0;color:#e9e9df;font-size:.76rem}
+		.zellige-animation{position:absolute;top:18px;right:18px;z-index:2;width:clamp(96px,12vw,142px);aspect-ratio:1;filter:drop-shadow(0 5px 12px rgba(0,0,0,.4))}
+		.zellige-animation svg{display:block;width:100%;height:100%;animation:zellige-turn 36s linear infinite}
+		@keyframes zellige-turn{to{transform:rotate(360deg)}}
+		.intro{padding:55px 0 25px;text-align:center}
+		.red-eyebrow{color:var(--red)}
+		.intro h2,.section-heading h2{margin:8px 0 12px;color:var(--red-dark);font-size:clamp(2rem,4vw,3rem);font-weight:500;line-height:1.13}
+		.intro p{max-width:790px;margin:0 auto;color:var(--muted)}
+		.filters{margin:30px auto 44px;padding:22px 24px;border:1px solid var(--line);background:#faf6ee}
+		.filters h2{margin:0 0 13px;font:700 1rem var(--sans);color:var(--green-dark)}
+		.filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+		.filter label{display:block;margin-bottom:5px;font-size:.82rem;font-weight:700}
+		.filter select{width:100%;min-height:44px;padding:9px 36px 9px 11px;border:1px solid #b9ae9d;border-radius:2px;background:#fff;color:var(--ink);font:inherit;font-size:.9rem}
+		#result-count{min-height:1.7em;margin:12px 0 0;color:var(--muted);font-size:.86rem}
+		.catalog{padding:0 0 84px}
+		.section-heading{margin-bottom:26px;text-align:center}
+		.section-heading .eyebrow{color:var(--red)}
+		.section-heading p{margin:0;color:var(--muted)}
+		.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+		.culture-card{min-width:0;padding:25px 26px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--gold)}
+		.culture-card h3{margin:0;color:var(--red-dark);font-size:1.55rem;line-height:1.2}
+		.card-intro{margin:8px 0 18px;color:var(--muted);font-size:.92rem}
+		.category-photo{margin:0 0 18px}
+		.category-photo img{display:block;width:100%;height:190px;object-fit:cover;background:var(--cream)}
+		.category-photo img[src*="ecriture-amazighe"]{object-fit:contain}
+		.category-photo figcaption{padding:7px 0 0;color:var(--muted);font-size:.72rem;line-height:1.5}
+		.category-photo figcaption a{color:var(--green-dark);text-underline-offset:2px}
+		.schema{margin:0 0 20px;padding:12px;background:#f5f0e6}
+		.schema-title{display:block;margin-bottom:8px;color:var(--green-dark);font-size:.76rem;font-weight:700}
+		.schema-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:0;margin:0;list-style:none}
+		.schema-step{position:relative;min-width:0;padding:8px 5px;background:#fff;text-align:center;color:#514b43;font-size:.73rem;line-height:1.4}
+		.schema-step:not(:last-child)::after{position:absolute;top:50%;right:-12px;color:var(--red);content:"›";font-size:1.1rem;font-weight:700;transform:translateY(-55%)}
+		.schema-step strong{display:block;margin-bottom:3px;color:var(--red-dark);font-size:.72rem}
+		.facet-list{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+		.facet{min-width:0;padding:12px 14px;background:#faf7f0;border-left:2px solid var(--green)}
+		.facet-heading{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:3px}
+		.facet h4{margin:0;font:700 .94rem var(--sans)}
+		.facet p{margin:0;color:#514b43;font-size:.87rem}
+		.pill{display:inline-block;padding:2px 8px;border-radius:20px;background:#e8eee8;color:var(--green-dark);font-size:.7rem;font-weight:700;line-height:1.6}
+		.empty-state{padding:20px;text-align:center;color:var(--muted)}
+		[hidden]{display:none!important}
+		.note{margin-top:24px;padding:17px 20px;border-left:3px solid var(--gold);background:var(--cream);color:#514b43;font-size:.88rem}
+		.references{margin-top:36px;padding:24px 26px;background:#f5f0e6;border-top:3px solid var(--green)}
+		.references h3{margin:0 0 8px;color:var(--green-dark);font-size:1.45rem}
+		.references p{margin:0 0 12px;color:var(--muted);font-size:.88rem}
+		.reference-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;padding-left:20px;margin:0}
+		.reference-list li{padding-left:2px;font-size:.87rem}
+		.reference-list a{color:var(--green-dark);font-weight:700;text-underline-offset:3px}
+		footer{padding:25px 20px;background:#252a25;color:#e9e3d8;text-align:center;font-size:.85rem}
+		footer strong{color:#e7c67f;font-family:var(--serif)}
+		@media(max-width:800px){.nav-wrap{padding:12px 0;align-items:flex-start;flex-direction:column;gap:10px}nav{width:100%;overflow-x:auto;padding:3px 0 7px}nav a{white-space:nowrap}.hero-grid{grid-template-columns:1fr;gap:35px}.hero img{height:min(62vw,390px)}}
+		@media(max-width:600px){.wrap,.nav-wrap{width:calc(100% - 32px)}.hero{padding:42px 0 50px}.hero-grid{gap:26px}.hero img{height:270px}.intro{padding-top:42px}.filter-grid,.cards,.reference-list{grid-template-columns:1fr}.filters{padding:18px}.culture-card{padding:21px}.hero-links{align-items:flex-start;flex-direction:column}.category-photo img{height:210px}.schema-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.schema-step:not(:last-child)::after{content:""}.references{padding:20px}}
+		@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}.zellige-animation svg{animation:none}}
+	</style>
+</head>
+<body>
+	<a class="skip-link" href="#contenu">Aller au contenu principal</a>
+	<div class="topline" aria-hidden="true"></div>
+	<header>
+		<div class="nav-wrap">
+			<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span>✦</span></span> Maroc, mémoire vivante</a>
+			<nav aria-label="Navigation principale">
+				<a href="index.html">Accueil</a>
+				<a href="#reperes" aria-current="page">Arts &amp; cultures</a>
+				<a href="musique.html">Musique marocaine</a>
+				<a href="carte.html">Carte interactive</a>
+				<a href="#artisanat">Artisanat</a>
+				<a href="#musique">Musique &amp; danse</a>
+				<a href="#langues">Langues</a>
+				<a href="#architecture">Architecture</a>
+			</nav>
+		</div>
+	</header>
+	<main id="contenu">
+		<section class="hero" aria-labelledby="page-title">
+			<div class="wrap hero-grid">
+				<div>
+					<span class="eyebrow">Matières, rythmes et mémoires</span>
+					<h1 id="page-title">Les arts et cultures du Maroc</h1>
+					<p>Des ateliers des médinas aux fêtes de l’Atlas et du Sahara, les expressions marocaines se transforment et se transmettent. Parcourez-les par région, par pratique et par période.</p>
+					<div class="hero-links">
+						<a class="button" href="#reperes">Explorer les rubriques <span aria-hidden="true">↓</span></a>
+						<a class="button secondary" href="index.html">Retour à l’accueil</a>
+					</div>
+				</div>
+				<figure>
+					<img src="images/salon-zellige.png" alt="Salon marocain décoré de zellige géométrique, de bois sculpté et de plafonds ornés">
+					<div class="zellige-animation" aria-hidden="true">
+						<svg viewBox="0 0 180 180" focusable="false">
+							<rect x="3" y="3" width="174" height="174" fill="#24463d" stroke="#f7f1e5" stroke-width="3"/>
+							<path d="M90 9 104 62 151 29 118 76 171 90 118 104 151 151 104 118 90 171 76 118 29 151 62 104 9 90 62 76 29 29 76 62Z" fill="#c99a48" stroke="#f7f1e5" stroke-width="3" stroke-linejoin="round"/>
+							<path d="M90 37 101 76 143 90 101 101 90 143 79 101 37 90 79 79Z" fill="#a9362b" stroke="#f7f1e5" stroke-width="3" stroke-linejoin="round"/>
+							<path d="M90 57 99 81 123 90 99 99 90 123 81 99 57 90 81 81Z" fill="#355747" stroke="#e8c67f" stroke-width="2" stroke-linejoin="round"/>
+							<circle cx="90" cy="90" r="10" fill="#e8c67f" stroke="#f7f1e5" stroke-width="3"/>
+							<path d="M90 4v30M90 146v30M4 90h30M146 90h30" stroke="#f7f1e5" stroke-width="2"/>
+						</svg>
+					</div>
+					<figcaption>Un décor où se rencontrent zellige, sculpture et arts de vivre ; motif animé inspiré des étoiles géométriques traditionnelles.</figcaption>
+				</figure>
+			</div>
+		</section>
+		<section class="intro wrap" id="reperes" aria-labelledby="intro-title">
+			<span class="eyebrow red-eyebrow">Une culture plurielle et vivante</span>
+			<h2 id="intro-title">Six façons de découvrir le patrimoine</h2>
+			<p>Les traditions varient d’une région à l’autre et ne sont jamais figées. Choisissez une région, une période ou une rubrique pour faire apparaître les exemples correspondants. Les repères historiques indiquent des continuités et des évolutions, plutôt que des dates uniques de naissance.</p>
+		</section>
+		<div class="wrap">
+			<section class="filters" aria-labelledby="filters-title">
+				<h2 id="filters-title">Affiner la découverte</h2>
+				<div class="filter-grid">
+					<div class="filter">
+						<label for="region-filter">Région</label>
+						<select id="region-filter">
+							<option value="toutes">Toutes les régions</option>
+							<option value="rif">Rif et nord</option>
+							<option value="villes-imperiales">Villes impériales</option>
+							<option value="atlas">Atlas et Souss</option>
+							<option value="atlantique">Littoral atlantique</option>
+							<option value="sud-sahara">Sud et Sahara</option>
+						</select>
+					</div>
+					<div class="filter">
+						<label for="period-filter">Période</label>
+						<select id="period-filter">
+							<option value="toutes">Toutes les périodes</option>
+							<option value="ancien">Antiquité et héritages anciens</option>
+							<option value="medieval">Moyen Âge (VIIIe–XVe siècles)</option>
+							<option value="dynasties">Dynasties (XVIe–XIXe siècles)</option>
+							<option value="contemporain">XXe siècle à aujourd’hui</option>
+						</select>
+					</div>
+					<div class="filter">
+						<label for="category-filter">Rubrique</label>
+						<select id="category-filter">
+							<option value="toutes">Toutes les rubriques</option>
+							<option value="artisanat">Artisanat</option>
+							<option value="musique">Musique</option>
+							<option value="danse">Danse</option>
+							<option value="vetements">Vêtements</option>
+							<option value="langues">Langues</option>
+							<option value="architecture">Architecture</option>
+						</select>
+					</div>
+				</div>
+				<p id="result-count" role="status" aria-live="polite">Toutes les pratiques sont affichées.</p>
+				<noscript><p>Les filtres nécessitent JavaScript ; toutes les rubriques restent consultables ci-dessous.</p></noscript>
+			</section>
+			<section class="catalog" aria-labelledby="catalog-title">
+				<div class="section-heading">
+					<span class="eyebrow">Traditions et créations</span>
+					<h2 id="catalog-title">Un patrimoine en mouvement</h2>
+					<p>Chaque repère associe une région, une forme culturelle et une période de transmission.</p>
+				</div>
+				<div class="cards" id="culture-cards">
+					<article class="culture-card" id="artisanat" data-category="artisanat">
+						<h3>Artisanat et savoir-faire</h3>
+						<p class="card-intro">Des gestes spécialisés travaillent la terre, le bois, le métal, le cuir et la laine, souvent organisés en ateliers de médina ou en transmission familiale.</p>
+						<figure class="category-photo">
+							<img src="images/artisanat-maroc.jpg" alt="Artisan près d’un four de poterie entouré de jarres en terre cuite" loading="lazy" decoding="async">
+							<figcaption>Cuisson de poteries marocaines — Dieglop, <a href="https://commons.wikimedia.org/wiki/File:Moroccan_crafts.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+						</figure>
+						<div class="schema" role="group" aria-label="Schéma de transmission des savoir-faire artisanaux">
+							<span class="schema-title">Schéma — de la matière au savoir-faire transmis</span>
+							<ol class="schema-steps">
+								<li class="schema-step"><strong>1 · Lieu</strong>Médina, village ou oasis</li>
+								<li class="schema-step"><strong>2 · Matière</strong>Terre, laine, bois ou métal</li>
+								<li class="schema-step"><strong>3 · Geste</strong>Tailler, tisser, façonner</li>
+								<li class="schema-step"><strong>4 · Transmission</strong>Atelier, famille, apprentissage</li>
+							</ol>
+						</div>
+						<ul class="facet-list">
+							<li class="facet" data-region="villes-imperiales" data-period="medieval">
+								<div class="facet-heading"><h4>Fès et Meknès — zellige et cuir</h4><span class="pill">Moyen Âge et continuités</span></div>
+								<p>Le zellige assemble des tesselles taillées à la main en compositions géométriques ; le travail du cuir dans les tanneries de Fès prolonge un artisanat urbain ancien.</p>
+								<p><a href="index.html#atelier-zellige">Explorer les motifs de zellige dans l’atelier interactif</a></p>
+							</li>
+							<li class="facet" data-region="atlas" data-period="contemporain">
+								<div class="facet-heading"><h4>Atlas — tissage et tapis</h4><span class="pill">Pratique vivante</span></div>
+								<p>Dans le Moyen et le Haut Atlas, des tisseuses amazighes réalisent tapis et couvertures en laine. Les motifs et les couleurs diffèrent selon les communautés et les usages.</p>
+							</li>
+							<li class="facet" data-region="sud-sahara" data-period="contemporain">
+								<div class="facet-heading"><h4>Sud — bijoux et travail du métal</h4><span class="pill">Transmission actuelle</span></div>
+								<p>La bijouterie en argent, le cuir et les objets liés aux routes caravanières témoignent de savoir-faire sahariens et de circulations entre oasis et villes.</p>
+							</li>
+						</ul>
+					</article>
+					<article class="culture-card" id="musique" data-category="musique">
+						<h3>Musique</h3>
+						<p class="card-intro">Répertoires savants, chants collectifs et traditions confrériques composent des paysages sonores différents selon les régions et les occasions.</p>
+						<figure class="category-photo">
+							<img src="images/musique-gnawa.jpg" alt="Le musicien marocain Majid Bekkas, figure de la musique gnaoua" loading="lazy" decoding="async">
+							<figcaption>Le musicien Majid Bekkas — Octagon, <a href="https://commons.wikimedia.org/wiki/File:Majid_Bekkas.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</figcaption>
+						</figure>
+						<div class="schema" role="group" aria-label="Schéma des composantes d’une pratique musicale">
+							<span class="schema-title">Schéma — du répertoire à l’écoute partagée</span>
+							<ol class="schema-steps">
+								<li class="schema-step"><strong>1 · Région</strong>Ville, Atlas ou littoral</li>
+								<li class="schema-step"><strong>2 · Répertoire</strong>Nouba, gnaoua, chants</li>
+								<li class="schema-step"><strong>3 · Sons</strong>Voix, cordes, percussions</li>
+								<li class="schema-step"><strong>4 · Occasion</strong>Veillée, fête, concert</li>
+							</ol>
+						</div>
+						<ul class="facet-list">
+							<li class="facet" data-region="villes-imperiales" data-period="medieval">
+								<div class="facet-heading"><h4>Fès et Rabat — musique arabo-andalouse</h4><span class="pill">Héritage médiéval</span></div>
+								<p>La nouba, organisée en suites et en mouvements, est transmise par des orchestres et des écoles musicales ; son histoire est liée aux échanges entre le Maghreb et al-Andalus.</p>
+							</li>
+							<li class="facet" data-region="atlantique" data-period="dynasties">
+								<div class="facet-heading"><h4>Essaouira et Marrakech — répertoire gnaoua</h4><span class="pill">XVIIIe siècle à aujourd’hui</span></div>
+								<p>Le guembri, les qraqeb et le chant rythment des veillées de lila. Cette tradition porte des mémoires africaines, spirituelles et populaires, et continue d’évoluer sur scène.</p>
+							</li>
+							<li class="facet" data-region="atlas" data-period="contemporain">
+								<div class="facet-heading"><h4>Moyen Atlas — chants amazighs</h4><span class="pill">Tradition orale</span></div>
+								<p>Voix, bendir et poésie chantée se répondent dans des répertoires collectifs, notamment l’ahidus, associé aux rassemblements et aux célébrations.</p>
+							</li>
+						</ul>
+					</article>
+					<article class="culture-card" id="danse" data-category="danse">
+						<h3>Danse et fêtes</h3>
+						<p class="card-intro">Les danses collectives associent rythme, poésie et participation. Leurs formes varient suivant les communautés, les cérémonies et les saisons.</p>
+						<figure class="category-photo">
+							<img src="images/danse-ahwach.jpg" alt="Groupe participant à une danse ahwach dans la région de Ouarzazate" loading="lazy" decoding="async">
+							<figcaption>Ahwach à Ouarzazate — Maaloumaziz, <a href="https://commons.wikimedia.org/wiki/File:Ahwach_music_dance_in_Ouarzazate_Morocco.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+						</figure>
+						<div class="schema" role="group" aria-label="Schéma des étapes d’une danse collective">
+							<span class="schema-title">Schéma — le mouvement collectif en contexte</span>
+							<ol class="schema-steps">
+								<li class="schema-step"><strong>1 · Communauté</strong>Vallée ou village</li>
+								<li class="schema-step"><strong>2 · Rythme</strong>Chant et bendir</li>
+								<li class="schema-step"><strong>3 · Mouvement</strong>Cercle, ligne, gestes</li>
+								<li class="schema-step"><strong>4 · Moment</strong>Fête et rassemblement</li>
+							</ol>
+						</div>
+						<ul class="facet-list">
+							<li class="facet" data-region="atlas" data-period="contemporain">
+								<div class="facet-heading"><h4>Moyen Atlas — ahidus</h4><span class="pill">Fête collective</span></div>
+								<p>En cercle ou en ligne, femmes et hommes chantent au rythme du bendir et coordonnent pas et mouvements d’épaules. Les paroles improvisées peuvent célébrer la communauté.</p>
+							</li>
+							<li class="facet" data-region="atlas" data-period="contemporain">
+								<div class="facet-heading"><h4>Haut Atlas et Souss — ahwach</h4><span class="pill">Tradition amazighe</span></div>
+								<p>Groupes de danseurs et de chanteurs construisent une réponse rythmée, souvent lors de fêtes villageoises. Les formes changent d’une vallée et d’un groupe à l’autre.</p>
+							</li>
+							<li class="facet" data-region="sud-sahara" data-period="contemporain">
+								<div class="facet-heading"><h4>Guelmim et Sahara — guedra</h4><span class="pill">Sud marocain</span></div>
+								<p>Dans cette expression saharienne, le chant et les percussions accompagnent une danse gestuelle. Les représentations actuelles côtoient des contextes festifs locaux.</p>
+							</li>
+						</ul>
+					</article>
+					<article class="culture-card" id="vetements" data-category="vetements">
+						<h3>Vêtements et parures</h3>
+						<p class="card-intro">Tenues quotidiennes et habits de cérémonie expriment les usages, les matières disponibles et les identités locales ; ils évoluent avec leur époque.</p>
+						<figure class="category-photo">
+							<img src="images/caftan-maroc.jpg" alt="Caftan marocain traditionnel richement décoré" loading="lazy" decoding="async">
+							<figcaption>Caftan marocain — Emeraldeyes987, <a href="https://commons.wikimedia.org/wiki/File:Moroccan_Caftan.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+						</figure>
+						<div class="schema" role="group" aria-label="Schéma de fabrication et d’usage d’un vêtement traditionnel">
+							<span class="schema-title">Schéma — du textile au vêtement porté</span>
+							<ol class="schema-steps">
+								<li class="schema-step"><strong>1 · Région</strong>Ville, montagne ou Sud</li>
+								<li class="schema-step"><strong>2 · Étoffe</strong>Soie, laine ou coton</li>
+								<li class="schema-step"><strong>3 · Finition</strong>Coupe, broderie, galon</li>
+								<li class="schema-step"><strong>4 · Usage</strong>Quotidien ou cérémonie</li>
+							</ol>
+						</div>
+						<ul class="facet-list">
+							<li class="facet" data-region="villes-imperiales" data-period="dynasties">
+								<div class="facet-heading"><h4>Fès et villes impériales — caftan</h4><span class="pill">Tradition urbaine</span></div>
+								<p>Le caftan de cérémonie se distingue par ses étoffes, ses broderies et ses sfifa (galons). Les coupes et ornements ont changé au fil des périodes et des influences.</p>
+							</li>
+							<li class="facet" data-region="rif" data-period="contemporain">
+								<div class="facet-heading"><h4>Rif — étoffes et parures locales</h4><span class="pill">Identités régionales</span></div>
+								<p>Les vêtements de fête peuvent associer tissus colorés, ceintures et bijoux. Les styles varient entre villages et générations ; les pratiques actuelles réinventent ces codes.</p>
+							</li>
+							<li class="facet" data-region="sud-sahara" data-period="contemporain">
+								<div class="facet-heading"><h4>Sud et Sahara — melhfa et draâ</h4><span class="pill">Usage et cérémonie</span></div>
+								<p>La melhfa enveloppe le corps dans une étoffe drapée ; le draâ est une ample tunique portée par les hommes. Les matières et façons de porter s’adaptent aux contextes.</p>
+							</li>
+						</ul>
+					</article>
+					<article class="culture-card" id="langues" data-category="langues">
+						<h3>Langues et oralité</h3>
+						<p class="card-intro">L’arabe et l’amazighe sont les langues officielles. Darija, variantes amazighes, hassaniyya et langues apprises au fil de l’histoire coexistent dans la vie quotidienne.</p>
+						<figure class="category-photo">
+							<img src="images/ecriture-amazighe.jpg" alt="Exemples de caractères de l’écriture amazighe tifinaghe" loading="lazy" decoding="async">
+							<figcaption>Écriture amazighe — L. Mahin, <a href="https://commons.wikimedia.org/wiki/File:Lete_ch_amazigh.jpg">Wikimedia Commons</a>, domaine public.</figcaption>
+						</figure>
+						<div class="schema" role="group" aria-label="Schéma des langues et de leurs modes de transmission au Maroc">
+							<span class="schema-title">Schéma — diversité des langues et de l’oralité</span>
+							<ol class="schema-steps">
+								<li class="schema-step"><strong>1 · Territoire</strong>Rif, Atlas, villes, Sud</li>
+								<li class="schema-step"><strong>2 · Langues</strong>Arabe et amazighe officiels</li>
+								<li class="schema-step"><strong>3 · Variétés</strong>Darija, tarifit, tachelhit</li>
+								<li class="schema-step"><strong>4 · Transmission</strong>Parole, écrit, chant, école</li>
+							</ol>
+						</div>
+						<ul class="facet-list">
+							<li class="facet" data-region="rif" data-period="ancien">
+								<div class="facet-heading"><h4>Rif — tarifit</h4><span class="pill">Langue amazighe</span></div>
+								<p>Le tarifit est parlé dans le Rif et transmis dans les familles, les chansons et les récits. L’amazighe, dans ses différentes variantes, est langue officielle du Maroc depuis 2011.</p>
+							</li>
+							<li class="facet" data-region="villes-imperiales" data-period="medieval">
+								<div class="facet-heading"><h4>Villes et régions — arabe marocain</h4><span class="pill">Darija et arabe classique</span></div>
+								<p>La darija est une langue de communication quotidienne aux formes régionales variées. L’arabe classique est présent dans l’enseignement, les médias et les usages formels.</p>
+							</li>
+							<li class="facet" data-region="sud-sahara" data-period="contemporain">
+								<div class="facet-heading"><h4>Sud — tachelhit et hassaniyya</h4><span class="pill">Oralité plurielle</span></div>
+								<p>Le tachelhit est parlé notamment dans le Souss et le Haut Atlas ; la hassaniyya est présente dans les provinces du Sud. Poésie, contes et chant participent à leur transmission.</p>
+							</li>
+						</ul>
+					</article>
+					<article class="culture-card" id="architecture" data-category="architecture">
+						<h3>Architecture et construction</h3>
+						<p class="card-intro">Les formes bâties répondent au climat et aux matériaux locaux. Les médinas, kasbahs et villages révèlent des techniques et des héritages multiples.</p>
+						<figure class="category-photo">
+							<img src="images/architecture-ait-ben-haddou.jpg" alt="Ksar en terre crue d’Aït-Ben-Haddou au pied du Haut Atlas" loading="lazy" decoding="async">
+							<figcaption>Aït-Ben-Haddou — cliff williams, <a href="https://commons.wikimedia.org/wiki/File:A%C3%AFtBenhaddou_Morocco_2.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.</figcaption>
+						</figure>
+						<div class="schema" role="group" aria-label="Schéma des facteurs qui façonnent l’architecture marocaine">
+							<span class="schema-title">Schéma — du territoire à la forme bâtie</span>
+							<ol class="schema-steps">
+								<li class="schema-step"><strong>1 · Contexte</strong>Climat et relief</li>
+								<li class="schema-step"><strong>2 · Ressources</strong>Terre, pierre, bois</li>
+								<li class="schema-step"><strong>3 · Techniques</strong>Pisé, patio, zellige</li>
+								<li class="schema-step"><strong>4 · Édifice</strong>Ksar, médina, riad</li>
+							</ol>
+						</div>
+						<ul class="facet-list">
+							<li class="facet" data-region="villes-imperiales" data-period="medieval">
+								<div class="facet-heading"><h4>Fès et Marrakech — médersas et riads</h4><span class="pill">XIe–XVIe siècles</span></div>
+								<p>Patios, zellige, plâtre sculpté et bois de cèdre structurent maisons et monuments. Les dynasties médiévales développent les médersas, mosquées et équipements urbains.</p>
+							</li>
+							<li class="facet" data-region="sud-sahara" data-period="dynasties">
+								<div class="facet-heading"><h4>Vallées présahariennes — ksour et kasbahs</h4><span class="pill">Terre crue</span></div>
+								<p>La terre, le pisé et le bois de palmier permettent de bâtir des ensembles fortifiés adaptés à la chaleur. Ces formes continuent d’être habitées et restaurées.</p>
+							</li>
+							<li class="facet" data-region="atlas" data-period="ancien">
+								<div class="facet-heading"><h4>Atlas — villages et greniers collectifs</h4><span class="pill">Techniques locales</span></div>
+								<p>Pierre, terre et bois sont assemblés selon le relief et les ressources du lieu. Les agadirs, greniers collectifs fortifiés, témoignent d’organisations communautaires anciennes.</p>
+							</li>
+						</ul>
+					</article>
+				</div>
+				<p class="empty-state" id="empty-state" hidden>Aucun exemple ne correspond à ces filtres. Essayez une autre combinaison.</p>
+				<p class="note"><strong>À retenir :</strong> les catégories et frontières régionales sont des repères de découverte, pas des limites fixes. Une pratique peut être partagée, transformée ou portée par plusieurs communautés.</p>
+				<section class="references" aria-labelledby="references-title">
+					<h3 id="references-title">Pour approfondir</h3>
+					<p>Quelques ressources institutionnelles pour prolonger la découverte et vérifier les repères sur le patrimoine marocain.</p>
+					<ul class="reference-list">
+						<li><a href="https://ich.unesco.org/fr/etat/maroc-MA">UNESCO — patrimoine culturel immatériel du Maroc</a>, liste des éléments inscrits.</li>
+						<li><a href="https://ich.unesco.org/fr/RL/gnawa-01170">UNESCO — les Gnaoua</a>, musique, rituels et transmission.</li>
+						<li><a href="https://ich.unesco.org/fr/RL/le-caftan-marocain-art-traditions-et-savoir-faire-02077">UNESCO — le Caftan marocain</a>, art, traditions et savoir-faire (inscription 2025).</li>
+						<li><a href="https://whc.unesco.org/fr/list/170/">UNESCO — médina de Fès</a>, histoire urbaine, architecture et savoir-faire.</li>
+						<li><a href="https://whc.unesco.org/fr/list/444/">UNESCO — ksar d’Aït-Ben-Haddou</a>, habitat et construction en terre du Sud marocain.</li>
+						<li><a href="https://www.ircam.ma/">Institut Royal de la Culture Amazighe (IRCAM)</a>, ressources et actualités sur la langue et la culture amazighes.</li>
+					</ul>
+				</section>
+			</section>
+		</div>
+	</main>
+	<footer><strong>Maroc, mémoire vivante</strong><br><a href="index.html">Retourner à la page d’accueil</a></footer>
+	<script>
+		const filters = {
+			region: document.querySelector("#region-filter"),
+			period: document.querySelector("#period-filter"),
+			category: document.querySelector("#category-filter")
+		};
+		const cards = [...document.querySelectorAll(".culture-card")];
+		const resultCount = document.querySelector("#result-count");
+		const emptyState = document.querySelector("#empty-state");
+
+		function filterCulture() {
+			let visibleCards = 0;
+			let visibleExamples = 0;
+
+			for (const card of cards) {
+				const categoryMatches = filters.category.value === "toutes" || card.dataset.category === filters.category.value;
+				let matchingExamples = 0;
+
+				for (const facet of card.querySelectorAll(".facet")) {
+					const matches = categoryMatches
+						&& (filters.region.value === "toutes" || facet.dataset.region === filters.region.value)
+						&& (filters.period.value === "toutes" || facet.dataset.period === filters.period.value);
+					facet.hidden = !matches;
+					if (matches) matchingExamples++;
+				}
+
+				card.hidden = matchingExamples === 0;
+				if (matchingExamples > 0) {
+					visibleCards++;
+					visibleExamples += matchingExamples;
+				}
+			}
+
+			emptyState.hidden = visibleCards > 0;
+			resultCount.textContent = visibleCards
+				? `${visibleExamples} exemple${visibleExamples > 1 ? "s" : ""} dans ${visibleCards} rubrique${visibleCards > 1 ? "s" : ""}.`
+				: "Aucun exemple pour cette combinaison de filtres.";
+		}
+
+		for (const filter of Object.values(filters)) {
+			filter.addEventListener("change", filterCulture);
+		}
+	</script>
+</body>
+</html>

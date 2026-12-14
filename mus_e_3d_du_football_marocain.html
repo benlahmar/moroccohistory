@@ -1,0 +1,2973 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musée Virtuel 3D — L'Histoire du Football Marocain • DIMA MAGHRIB</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Polices Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        stone: {
+                            850: '#1f1d1a',
+                            950: '#12100e'
+                        },
+                        atlas: {
+                            sand: '#F5EFE6',
+                            ochre: '#C87D55',
+                            emerald: '#006233',
+                            crimson: '#C1272D',
+                            brass: '#C5A059',
+                            ink: '#1C1917'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #12100e;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            cursor: grab;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+        .museum-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .museum-scroll::-webkit-scrollbar-track {
+            background: rgba(197, 160, 89, 0.1);
+            border-radius: 9999px;
+        }
+        .museum-scroll::-webkit-scrollbar-thumb {
+            background: rgba(197, 160, 89, 0.55);
+            border-radius: 9999px;
+        }
+        .museum-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(197, 160, 89, 0.85);
+        }
+        /* Onde sonore animée pour l'ambiance chants & hymne */
+        @keyframes eqBar {
+            0%, 100% { height: 4px; }
+            50% { height: 16px; }
+        }
+        .eq-active span:nth-child(1) { animation: eqBar 0.55s infinite ease-in-out 0.0s; }
+        .eq-active span:nth-child(2) { animation: eqBar 0.45s infinite ease-in-out 0.15s; }
+        .eq-active span:nth-child(3) { animation: eqBar 0.65s infinite ease-in-out 0.3s; }
+        .eq-active span:nth-child(4) { animation: eqBar 0.50s infinite ease-in-out 0.1s; }
+        #welcome-overlay > div { max-height: calc(100vh - 2rem); overflow-y: auto; overscroll-behavior: contain; }
+        #webgl-error { margin: 18px 0 0; padding: 14px; border: 1px solid #c1272d; border-radius: 12px; background: #fff3f1; color: #79251f; font-size: .85rem; line-height: 1.5; text-align: left; }
+        #webgl-error[hidden] { display: none; }
+        #fallback-catalog[hidden] { display: none; }
+        #fallback-catalog { margin-top: 16px; text-align: left; }
+        .fallback-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 9px; }
+        .fallback-card { padding: 12px; border: 1px solid #d6cbb9; border-radius: 12px; background: #fffdf8; color: #29261f; text-align: left; cursor: pointer; }
+        .fallback-card:hover,.fallback-card:focus-visible { border-color: #355747; outline: 2px solid #355747; outline-offset: 1px; }
+        .fallback-card span { display: block; color: #716b60; font-size: .72rem; }
+        .fallback-card strong { display: block; margin-top: 3px; color: #79251f; font-family: Georgia,serif; font-size: .95rem; }
+        .portal-back {
+            position: fixed; right: 16px; bottom: 16px; z-index: 40;
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 9px 12px; border: 1px solid rgba(197,160,89,.65);
+            border-radius: 999px; background: rgba(18,16,14,.92); color: #f5efe6;
+            text-decoration: none; font-size: 12px; font-weight: 700;
+            backdrop-filter: blur(8px);
+        }
+        .portal-back:hover, .portal-back:focus-visible { background: #355747; outline: 2px solid #c5a059; outline-offset: 2px; }
+    </style>
+</head>
+<body class="text-atlas-ink antialiased">
+
+    <!-- Conteneur WebGL Three.js -->
+    <div id="canvas-container"></div>
+    <a class="portal-back" href="index.html#musée-3d" aria-label="Retour au musée 3D sur le portail Maroc">← Retour au portail</a>
+
+    <!-- Écran d'accueil Monumental -->
+    <div id="welcome-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/88 backdrop-blur-md p-4 transition-opacity duration-700">
+        <div class="relative max-w-3xl w-full bg-atlas-sand rounded-3xl shadow-2xl border border-atlas-brass/50 overflow-hidden p-6 sm:p-10 text-center">
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-atlas-crimson via-atlas-brass to-atlas-emerald"></div>
+            
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-atlas-crimson/10 text-atlas-crimson text-xs font-extrabold tracking-widest uppercase mb-4 border border-atlas-crimson/25">
+                <span class="w-2 h-2 rounded-full bg-atlas-emerald animate-ping"></span>
+                DIMA MAGHRIB • DIRO NIYA • SIR SIR SIR
+            </div>
+
+            <h1 class="font-serif text-3xl sm:text-5xl font-extrabold text-atlas-ink leading-tight mb-3">
+                Grand Musée 3D du <span class="text-atlas-crimson">Football</span> <span class="text-atlas-emerald">Marocain</span>
+            </h1>
+
+            <p class="text-stone-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto mb-6">
+                Parcourez <strong>7 galeries et longs couloirs thématiques</strong> : archives des pionniers, portraits des légendes, compositions d'équipes par époque, grands stades du Royaume, moments inoubliables, vitrines de trophées animés et chants de supporters.
+            </p>
+
+            <!-- Indicateurs des contrôles & fonctionnalités -->
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mb-7 text-left">
+                <div class="bg-white/75 rounded-2xl p-3 border border-stone-200/80">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-atlas-ochre mb-1">Exploration</div>
+                    <p class="text-xs text-stone-600"><span class="font-semibold text-stone-800">ZQSD / WASD</span>, Flèches ou boutons tactiles.</p>
+                </div>
+                <div class="bg-white/75 rounded-2xl p-3 border border-stone-200/80">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-atlas-emerald mb-1">Caméra 360°</div>
+                    <p class="text-xs text-stone-600">Glissez avec la <span class="font-semibold text-stone-800">souris ou le doigt</span> pour regarder.</p>
+                </div>
+                <div class="bg-white/75 rounded-2xl p-3 border border-stone-200/80">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-atlas-crimson mb-1">Photos & Fiches</div>
+                    <p class="text-xs text-stone-600"><span class="font-semibold text-stone-800">Cliquez sur un cadre</span> et ajoutez vos propres photos.</p>
+                </div>
+                <div class="bg-white/75 rounded-2xl p-3 border border-stone-200/80">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 mb-1">Chants & Hymne</div>
+                    <p class="text-xs text-stone-600">Activez l'ambiance <span class="font-semibold text-stone-800">Stade & Taârija</span> en haut.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="btn-enter-museum" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-atlas-ink hover:bg-stone-800 text-atlas-sand font-bold text-sm tracking-wide shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                    <span>Entrer dans le Musée (Avec Ambiance)</span>
+                    <svg class="w-4 h-4 text-atlas-brass" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </button>
+                <button id="btn-start-guided" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-stone-100 text-atlas-ink border border-atlas-brass/60 font-bold text-sm transition-all cursor-pointer">
+                    Visite Guidée Chronologique
+                </button>
+            </div>
+            <p id="webgl-error" role="alert" hidden>Edge n’a pas pu créer le contexte graphique WebGL. Le message « Tracking Prevention blocked access to storage » n’est pas la cause de cette erreur. Pour rétablir la visite 3D, ouvrez <strong>edge://settings/system</strong>, activez l’accélération graphique et redémarrez Edge; vérifiez aussi <strong>edge://gpu</strong> et le pilote graphique. En attendant, consultez les archives ci-dessous sans 3D.</p>
+            <section id="fallback-catalog" aria-label="Archives du musée en mode sans WebGL" hidden>
+                <h2 class="font-serif text-xl font-bold text-atlas-ink mb-2">Archives du musée · consultation 2D</h2>
+                <div id="fallback-exhibits" class="fallback-grid"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Réticule central & Infobulle au survol -->
+    <div id="reticle" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none transition-all duration-200">
+        <div id="reticle-dot" class="w-2.5 h-2.5 rounded-full bg-white/85 border border-stone-900/50 shadow-sm transition-all duration-200"></div>
+    </div>
+
+    <div id="hover-tooltip" class="fixed z-30 pointer-events-none opacity-0 transition-opacity duration-150 bg-stone-950/92 text-atlas-sand backdrop-blur-md px-3.5 py-2 rounded-xl border border-atlas-brass/50 shadow-xl transform -translate-x-1/2 -translate-y-full -mt-3">
+        <div id="tooltip-era" class="text-[10px] uppercase tracking-widest text-atlas-brass font-bold">1976</div>
+        <div id="tooltip-title" class="text-xs font-semibold whitespace-nowrap">Titre de l'œuvre</div>
+        <div class="text-[10px] text-stone-300 mt-0.5">Cliquer pour ouvrir la fiche & photos</div>
+    </div>
+
+    <!-- Interface HUD Minimale & Contrôles -->
+    <div id="hud-layer" class="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-5">
+        
+        <!-- Barre supérieure -->
+        <div class="flex flex-wrap items-start justify-between gap-2.5">
+            <!-- Cartouche galerie courante -->
+            <div class="pointer-events-auto bg-atlas-sand/92 backdrop-blur-md border border-atlas-brass/45 rounded-2xl px-4 py-2.5 shadow-lg max-w-md">
+                <div class="flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-atlas-ochre">
+                    <span id="hud-room-number">ESPACE 01 / 07</span>
+                    <span>•</span>
+                    <span id="hud-room-years">DIMA MAGHRIB</span>
+                </div>
+                <h2 id="hud-room-title" class="font-serif text-base sm:text-xl font-bold text-atlas-ink leading-snug mt-0.5">
+                    Hall d'Entrée Monumental
+                </h2>
+            </div>
+
+            <!-- Barre d'outils HUD : Audio Chants/Hymne + Visite Guidée + Plan + Aide -->
+            <div class="pointer-events-auto flex flex-wrap items-center gap-2">
+                <!-- Contrôle Ambiance Sonore & Chants -->
+                <div class="flex items-center bg-stone-950/90 text-atlas-sand backdrop-blur-md border border-atlas-brass/50 rounded-2xl p-1 shadow-lg">
+                    <button id="btn-toggle-audio" class="px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-bold flex items-center gap-2 transition-all cursor-pointer" title="Activer/Couper les chants de supporters et l'hymne">
+                        <div id="audio-eq" class="flex items-end gap-0.5 h-4 w-3.5 justify-center">
+                            <span class="w-0.5 h-1 bg-atlas-brass rounded-full"></span>
+                            <span class="w-0.5 h-1 bg-atlas-crimson rounded-full"></span>
+                            <span class="w-0.5 h-1 bg-atlas-emerald rounded-full"></span>
+                            <span class="w-0.5 h-1 bg-atlas-brass rounded-full"></span>
+                        </div>
+                        <span id="audio-status-label">Chants : OFF</span>
+                    </button>
+                    <select id="audio-mode-select" class="bg-stone-900 text-atlas-brass text-[11px] font-semibold rounded-xl px-2 py-1.5 border border-white/10 outline-none cursor-pointer" title="Choisir l'ambiance sonore">
+                        <option value="chant">Rythme « Di-ma Magh-rib ! »</option>
+                        <option value="anthem">Hymne & Chœur Épique</option>
+                        <option value="both">Stade Complet (Chants + Hymne)</option>
+                    </select>
+                </div>
+
+                <button id="btn-toggle-guided" class="px-3.5 py-2.5 rounded-2xl bg-atlas-sand/92 hover:bg-white backdrop-blur-md border border-atlas-brass/45 text-xs font-bold text-atlas-ink shadow-lg transition-all flex items-center gap-1.5 cursor-pointer" title="Visite guidée pas à pas">
+                    <svg class="w-4 h-4 text-atlas-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    <span class="hidden md:inline">Visite Guidée</span>
+                </button>
+
+                <button id="btn-toggle-map" class="px-3.5 py-2.5 rounded-2xl bg-atlas-sand/92 hover:bg-white backdrop-blur-md border border-atlas-brass/45 text-xs font-bold text-atlas-ink shadow-lg transition-all flex items-center gap-1.5 cursor-pointer" title="Plan des 7 galeries et couloirs">
+                    <svg class="w-4 h-4 text-atlas-crimson" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span>Plan & Couloirs</span>
+                </button>
+
+                <button id="btn-toggle-opponents" class="px-3.5 py-2.5 rounded-2xl bg-atlas-sand/92 hover:bg-white backdrop-blur-md border border-atlas-brass/45 text-xs font-bold text-atlas-ink shadow-lg transition-all flex items-center gap-1.5 cursor-pointer" title="Bilan des matchs par adversaire">
+                    <svg class="w-4 h-4 text-atlas-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="hidden lg:inline">Adversaires</span>
+                </button>
+
+                <button id="btn-toggle-help" class="p-2.5 rounded-2xl bg-atlas-sand/92 hover:bg-white backdrop-blur-md border border-atlas-brass/45 text-atlas-ink shadow-lg transition-all cursor-pointer" title="Aide">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Barre centrale : Bandeau Slogan Défilant / Visite Guidée -->
+        <div class="flex flex-col items-center gap-2">
+            <div id="guided-bar" class="hidden pointer-events-auto w-full max-w-xl bg-stone-950/92 text-atlas-sand backdrop-blur-md border border-atlas-brass/50 rounded-2xl p-3 shadow-2xl">
+                <div class="flex items-center justify-between gap-2.5">
+                    <button id="btn-guided-prev" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors cursor-pointer" title="Étape précédente">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <div class="text-center flex-1 min-w-0">
+                        <div id="guided-step-counter" class="text-[10px] uppercase tracking-widest text-atlas-brass font-bold">Étape 1 sur 27</div>
+                        <div id="guided-step-title" class="text-xs sm:text-sm font-serif font-semibold truncate">Titre</div>
+                    </div>
+                    <button id="btn-guided-open" class="px-3 py-2 rounded-xl bg-atlas-brass text-stone-950 font-bold text-xs hover:bg-amber-400 transition-colors cursor-pointer whitespace-nowrap">
+                        Examiner
+                    </button>
+                    <button id="btn-guided-next" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors cursor-pointer" title="Étape suivante">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barre inférieure : Sélecteur rapide des 7 espaces + Pad tactile -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5">
+            <div id="room-pills" class="pointer-events-auto flex items-center gap-1 bg-atlas-sand/92 backdrop-blur-md p-1.5 rounded-2xl border border-atlas-brass/45 shadow-lg overflow-x-auto max-w-full">
+                <!-- Généré en JS -->
+            </div>
+
+            <!-- Pad directionnel tactile -->
+            <div class="pointer-events-auto flex items-center gap-1 bg-stone-950/80 backdrop-blur-md p-1.5 rounded-2xl border border-white/15 shadow-lg">
+                <button data-move="left" class="move-btn w-9 h-9 rounded-xl bg-white/10 hover:bg-white/25 active:bg-atlas-brass active:text-stone-950 text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Gauche">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <div class="flex flex-col gap-1">
+                    <button data-move="forward" class="move-btn w-9 h-9 rounded-xl bg-white/10 hover:bg-white/25 active:bg-atlas-brass active:text-stone-950 text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Avancer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+                    </button>
+                    <button data-move="backward" class="move-btn w-9 h-9 rounded-xl bg-white/10 hover:bg-white/25 active:bg-atlas-brass active:text-stone-950 text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Reculer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                </div>
+                <button data-move="right" class="move-btn w-9 h-9 rounded-xl bg-white/10 hover:bg-white/25 active:bg-atlas-brass active:text-stone-950 text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Droite">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale : Fiche Historique Interactive + Aperçu Photo + Import Photo Locale -->
+    <div id="exhibit-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-stone-950/78 backdrop-blur-sm p-3 sm:p-6">
+        <div class="relative w-full max-w-4xl max-h-[92vh] bg-atlas-sand rounded-3xl shadow-2xl border border-atlas-brass/55 flex flex-col overflow-hidden">
+            <!-- En-tête -->
+            <div class="relative px-6 py-4 sm:px-8 sm:py-5 border-b border-atlas-brass/25 bg-white/65 flex items-start justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="modal-room-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-atlas-emerald/15 text-atlas-emerald">
+                            Galerie
+                        </span>
+                        <span id="modal-category-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-atlas-crimson/15 text-atlas-crimson">
+                            Catégorie
+                        </span>
+                        <span id="modal-year-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-atlas-ochre/15 text-atlas-ochre">
+                            Année
+                        </span>
+                    </div>
+                    <h3 id="modal-title" class="font-serif text-xl sm:text-3xl font-bold text-atlas-ink leading-tight">
+                        Titre
+                    </h3>
+                    <p id="modal-subtitle" class="text-xs sm:text-sm text-stone-500 font-medium mt-0.5">
+                        Sous-titre
+                    </p>
+                </div>
+                <button id="btn-close-modal" class="p-2.5 rounded-2xl bg-stone-200/75 hover:bg-stone-300 text-stone-800 transition-colors cursor-pointer" aria-label="Fermer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Corps défilant -->
+            <div class="p-5 sm:p-7 overflow-y-auto museum-scroll space-y-6">
+                <!-- Aperçu visuel du cadre / photo + bouton d'import de photo personnalisée -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                    <div class="md:col-span-5 flex flex-col gap-2.5">
+                        <div class="relative rounded-2xl overflow-hidden border-2 border-atlas-brass/50 shadow-md bg-stone-900 aspect-[4/3]">
+                            <img id="modal-preview-img" src="" alt="Archive visuelle du musée" class="w-full h-full object-cover">
+                        </div>
+                        <label class="w-full px-3.5 py-2.5 rounded-xl bg-white hover:bg-stone-100 border border-atlas-brass/50 text-xs font-bold text-atlas-ink flex items-center justify-center gap-2 cursor-pointer shadow-sm transition-all">
+                            <svg class="w-4 h-4 text-atlas-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <span>+ Importer une photo dans ce cadre 3D</span>
+                            <input type="file" id="input-custom-photo" accept="image/*" class="hidden">
+                        </label>
+                    </div>
+
+                    <div class="md:col-span-7 space-y-4">
+                        <!-- Chiffres clés -->
+                        <div id="modal-stats" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+                        <!-- Description -->
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-widest text-atlas-ochre mb-1.5">Récit & Mémoire Historique</h4>
+                            <p id="modal-description" class="text-stone-700 text-sm leading-relaxed"></p>
+                        </div>
+
+                        <!-- Figures emblématiques -->
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-widest text-atlas-emerald mb-2">Protagonistes & Légendes</h4>
+                            <div id="modal-figures" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Encart Anecdote / Slogan -->
+                <div class="bg-white/85 rounded-2xl p-4 border-l-4 border-atlas-crimson shadow-sm">
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-atlas-crimson mb-1">
+                        <span>Note du Conservateur & Esprit Dima Maghrib</span>
+                    </div>
+                    <p id="modal-anecdote" class="text-xs sm:text-sm text-stone-600 italic leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Pied de fiche -->
+            <div class="px-6 py-3.5 bg-white/65 border-t border-atlas-brass/25 flex flex-wrap items-center justify-between gap-2">
+                <button id="btn-modal-prev" class="px-4 py-2 rounded-xl bg-stone-200/85 hover:bg-stone-300 text-xs font-bold text-stone-800 transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <span>← Précédente</span>
+                </button>
+                <button id="btn-modal-teleport" class="px-4 py-2 rounded-xl bg-atlas-emerald/15 hover:bg-atlas-emerald/25 text-xs font-bold text-atlas-emerald transition-colors cursor-pointer">
+                    Se placer devant l'œuvre en 3D
+                </button>
+                <button id="btn-modal-next" class="px-4 py-2 rounded-xl bg-atlas-ink hover:bg-stone-800 text-xs font-bold text-atlas-sand transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <span>Suivante →</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale : Plan Architectural Multi-Couloirs -->
+    <div id="map-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-stone-950/78 backdrop-blur-sm p-4">
+        <div class="relative w-full max-w-4xl max-h-[90vh] bg-atlas-sand rounded-3xl shadow-2xl border border-atlas-brass/55 p-6 sm:p-8 flex flex-col">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-widest text-atlas-ochre">Architecture & Téléportation Directe</div>
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-atlas-ink">Plan des 7 Galeries & Couloirs Thématiques</h3>
+                </div>
+                <button id="btn-close-map" class="p-2.5 rounded-2xl bg-stone-200/75 hover:bg-stone-300 text-stone-800 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div id="map-rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 overflow-y-auto museum-scroll pr-1 mb-4">
+                <!-- Généré en JS -->
+            </div>
+
+            <div class="text-xs text-stone-500 flex flex-wrap items-center justify-between border-t border-atlas-brass/25 pt-3 gap-2">
+                <span>Parcours continu relié par de longs couloirs thématiques et arches marocaines.</span>
+                <span class="font-bold text-atlas-ink">7 Espaces • 27 Pièces & Trophées</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale : Base de données des matchs par adversaire -->
+    <div id="opponents-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-stone-950/78 backdrop-blur-sm p-3 sm:p-6">
+        <div class="relative w-full max-w-5xl max-h-[92vh] bg-atlas-sand rounded-3xl shadow-2xl border border-atlas-brass/55 flex flex-col overflow-hidden">
+            <div class="px-5 py-4 sm:px-7 sm:py-5 border-b border-atlas-brass/25 bg-white/65 flex items-start justify-between gap-4">
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-widest text-atlas-emerald">Archives • Équipe du Maroc</div>
+                    <h3 class="font-serif text-xl sm:text-3xl font-bold text-atlas-ink">Matchs par adversaire</h3>
+                </div>
+                <button id="btn-close-opponents" class="p-2.5 rounded-2xl bg-stone-200/75 hover:bg-stone-300 text-stone-800 cursor-pointer" aria-label="Fermer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto museum-scroll">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <aside class="lg:col-span-4 space-y-3">
+                        <input id="opponent-search" type="search" placeholder="Rechercher un adversaire..." class="w-full rounded-xl border border-atlas-brass/40 bg-white px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-atlas-emerald/30">
+                        <div id="opponent-letter-filter" class="flex flex-wrap gap-1"></div>
+                        <div id="opponent-list" class="max-h-[52vh] overflow-y-auto museum-scroll rounded-2xl border border-atlas-brass/25 bg-white/60 p-1.5 space-y-1"></div>
+                    </aside>
+
+                    <section class="lg:col-span-8 min-w-0">
+                        <div id="opponent-loading" class="rounded-2xl border border-atlas-brass/25 bg-white/70 p-5 text-sm text-stone-600">
+                            Chargement des données historiques...
+                        </div>
+                        <div id="opponent-details" class="hidden space-y-4">
+                            <div class="flex items-end justify-between gap-3">
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase tracking-widest text-atlas-ochre">Adversaire</div>
+                                    <h4 id="opponent-name" class="font-serif text-2xl sm:text-3xl font-bold text-atlas-ink"></h4>
+                                </div>
+                                <span id="opponent-match-count" class="shrink-0 rounded-full bg-atlas-emerald/10 border border-atlas-emerald/25 px-3 py-1 text-xs font-bold text-atlas-emerald"></span>
+                            </div>
+                            <div id="opponent-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                            <div>
+                                <h5 class="text-xs font-bold uppercase tracking-widest text-atlas-crimson mb-2">Historique des confrontations</h5>
+                                <div id="opponent-matches" class="space-y-2"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale : Aide -->
+    <div id="help-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-stone-950/78 backdrop-blur-sm p-4">
+        <div class="relative w-full max-w-lg bg-atlas-sand rounded-3xl shadow-2xl border border-atlas-brass/55 p-6 sm:p-8">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-2xl font-bold text-atlas-ink">Guide du Visiteur</h3>
+                <button id="btn-close-help" class="p-2 rounded-xl bg-stone-200/75 hover:bg-stone-300 text-stone-800 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <ul class="space-y-3 text-sm text-stone-700 mb-6">
+                <li class="flex items-start gap-3">
+                    <span class="px-2 py-0.5 rounded bg-stone-200 font-mono text-xs font-bold text-stone-900 mt-0.5">ZQSD / WASD</span>
+                    <span>Avancer, reculer et se déplacer latéralement dans les couloirs et galeries.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="px-2 py-0.5 rounded bg-stone-200 font-mono text-xs font-bold text-stone-900 mt-0.5">Glisser 360°</span>
+                    <span>Maintenez le clic gauche ou glissez le doigt pour orienter la vue.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="px-2 py-0.5 rounded bg-stone-200 font-mono text-xs font-bold text-stone-900 mt-0.5">Vos Photos</span>
+                    <span>Cliquez sur n'importe quel tableau puis sur <em>« + Importer une photo dans ce cadre 3D »</em> pour afficher vos propres archives sur les murs du musée !</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="px-2 py-0.5 rounded bg-stone-200 font-mono text-xs font-bold text-stone-900 mt-0.5">Chants & Hymne</span>
+                    <span>Utilisez le sélecteur audio en haut pour lancer le rythme <em>Di-ma Magh-rib !</em> ou l'hymne orchestral.</span>
+                </li>
+            </ul>
+            <button id="btn-confirm-help" class="w-full py-3 rounded-2xl bg-atlas-ink text-atlas-sand font-bold text-sm hover:bg-stone-800 transition-colors cursor-pointer">
+                Reprendre la visite
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. SYNTHÉTISEUR AUDIO WEB AUDIO API : CHANTS DE STADE & HYMNE ÉPIQUE
+         * ============================================================================
+         */
+        class StadiumSoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.isPlaying = false;
+                this.mode = 'chant'; // 'chant' | 'anthem' | 'both'
+                this.timerId = null;
+                this.step = 0;
+            }
+
+            initContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                if (this.isPlaying) {
+                    this.stop();
+                } else {
+                    this.start();
+                }
+                return this.isPlaying;
+            }
+
+            setMode(newMode) {
+                this.mode = newMode;
+            }
+
+            start() {
+                this.initContext();
+                if (this.isPlaying) return;
+                this.isPlaying = true;
+                this.step = 0;
+                this.scheduleLoop();
+                this.updateUI();
+            }
+
+            stop() {
+                this.isPlaying = false;
+                if (this.timerId) {
+                    clearInterval(this.timerId);
+                    this.timerId = null;
+                }
+                this.updateUI();
+            }
+
+            updateUI() {
+                const label = document.getElementById('audio-status-label');
+                const eq = document.getElementById('audio-eq');
+                if (this.isPlaying) {
+                    label.textContent = 'Chants : ON';
+                    eq.classList.add('eq-active');
+                } else {
+                    label.textContent = 'Chants : OFF';
+                    eq.classList.remove('eq-active');
+                }
+            }
+
+            // Percussion traditionnelle marocaine (Bendir / Taârija) + Claps de stade
+            playDrum(freq, decay, gainVal) {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.exponentialRampToValueAtTime(38, now + decay);
+
+                gain.gain.setValueAtTime(gainVal, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + decay);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + decay);
+            }
+
+            playStadiumClap(gainVal = 0.08) {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const bufferSize = this.ctx.sampleRate * 0.14;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.035));
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1150;
+                filter.Q.value = 1.4;
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(gainVal, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+            }
+
+            // Note orchestrale épique (cuivres / cordes synthétiques chaleureuses)
+            playAnthemNote(freq, duration = 0.45, gainVal = 0.055) {
+                if (!this.ctx || !freq) return;
+                const now = this.ctx.currentTime;
+                const osc1 = this.ctx.createOscillator();
+                const osc2 = this.ctx.createOscillator();
+                const filter = this.ctx.createBiquadFilter();
+                const gain = this.ctx.createGain();
+
+                osc1.type = 'sawtooth';
+                osc2.type = 'triangle';
+                osc1.frequency.setValueAtTime(freq, now);
+                osc2.frequency.setValueAtTime(freq * 1.003, now); // Léger effet chœur
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(950, now);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(gainVal, now + 0.06);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc1.connect(filter);
+                osc2.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + duration);
+                osc2.stop(now + duration);
+            }
+
+            playClickChime() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, now); // Ré5
+                osc.frequency.setValueAtTime(880, now + 0.07); // La5
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            }
+
+            scheduleLoop() {
+                // Rythme 16 temps : « Di - ma / Magh - rib ! / Clap - Clap - Clap ! »
+                const chantPattern = [
+                    { drum: 145, clap: 0.09 }, // DI-
+                    { drum: 0,   clap: 0.00 },
+                    { drum: 190, clap: 0.09 }, // -MA
+                    { drum: 0,   clap: 0.00 },
+                    { drum: 130, clap: 0.11 }, // MAGH-
+                    { drum: 0,   clap: 0.00 },
+                    { drum: 220, clap: 0.12 }, // -RIB !
+                    { drum: 0,   clap: 0.00 },
+                    { drum: 170, clap: 0.12 }, // CLAP
+                    { drum: 0,   clap: 0.00 },
+                    { drum: 170, clap: 0.12 }, // CLAP
+                    { drum: 0,   clap: 0.00 },
+                    { drum: 230, clap: 0.14 }, // CLAP !
+                    { drum: 190, clap: 0.07 },
+                    { drum: 0,   clap: 0.00 },
+                    { drum: 0,   clap: 0.00 }
+                ];
+
+                // Mélodie héroïque inspirée des fanfares et hymnes sportifs
+                const anthemNotes = [
+                    293.66, 0, 369.99, 440.00, 587.33, 0, 523.25, 440.00,
+                    392.00, 0, 440.00, 493.88, 440.00, 369.99, 293.66, 0
+                ];
+
+                this.timerId = setInterval(() => {
+                    if (!this.isPlaying) return;
+                    const idx = this.step % 16;
+
+                    if (this.mode === 'chant' || this.mode === 'both') {
+                        const beat = chantPattern[idx];
+                        if (beat.drum > 0) this.playDrum(beat.drum, 0.24, 0.14);
+                        if (beat.clap > 0) this.playStadiumClap(beat.clap);
+                    }
+
+                    if (this.mode === 'anthem' || this.mode === 'both') {
+                        const note = anthemNotes[idx];
+                        if (note > 0) this.playAnthemNote(note, 0.48, 0.048);
+                    }
+
+                    this.step++;
+                }, 230);
+            }
+        }
+
+        const soundEngine = new StadiumSoundEngine();
+
+        /**
+         * ============================================================================
+         * 2. ARCHITECTURE ÉTENDUE (7 GALERIES & COULOIRS) + 27 ŒUVRES & VITRINES
+         * ============================================================================
+         */
+        const MUSEUM_SPACES = [
+            {
+                id: 0,
+                code: "ESPACE 01",
+                shortName: "Hall Dima Maghrib",
+                title: "Hall d'Entrée Monumental — DIMA MAGHRIB",
+                years: "1913 – 2030",
+                zCenter: 0,
+                length: 22,
+                width: 18,
+                slogan: "DIMA MAGHRIB • LES LIONS DE L'ATLAS",
+                summary: "Rotonde d'honneur célébrant l'identité du football marocain, ses couleurs rouge et vert et la ferveur populaire."
+            },
+            {
+                id: 1,
+                code: "COULOIR 02",
+                shortName: "Pionniers 1913-70",
+                title: "Couloir des Pionniers & Mexico 1970",
+                years: "1913 – 1970",
+                zCenter: -34,
+                length: 30,
+                width: 13,
+                slogan: "AUX RACINES DE LA PASSION",
+                summary: "Longue galerie d'archives retraçant la naissance des clubs historiques, Larbi Benbarek et le baptême mondial de 1970."
+            },
+            {
+                id: 2,
+                code: "GALERIE 03",
+                shortName: "1976 & 1986",
+                title: "Galerie des Sacres : CAN 1976 & Mexico 1986",
+                years: "1976 – 1986",
+                zCenter: -70,
+                length: 28,
+                width: 17,
+                slogan: "CHAMPIONS D'AFRIQUE 76 • EXPLOIT DE MEXICO 86",
+                summary: "Le triomphe d'Addis-Abeba emmené par Ahmed Faras et l'épopée historique de Monterrey face aux géants européens."
+            },
+            {
+                id: 3,
+                code: "COULOIR 04",
+                shortName: "Stars & Légendes",
+                title: "Grand Couloir des Stars & Légendes",
+                years: "1936 – Présent",
+                zCenter: -110,
+                length: 38,
+                width: 13,
+                slogan: "PANTHÉON DES LÉGENDES MAROCAINES",
+                summary: "Allée d'honneur dédiée aux icônes intemporelles : Benbarek, Faras, Zaki, Timoumi, Hadji, Naybet, Ziyech, Hakimi et Bounou."
+            },
+            {
+                id: 4,
+                code: "GALERIE 05",
+                shortName: "2022 & Moments",
+                title: "Galerie 2022 & Moments Inoubliables",
+                years: "1998 – 2022",
+                zCenter: -150,
+                length: 28,
+                width: 17,
+                slogan: "DIRO NIYA • SIR SIR SIR • QATAR 2022",
+                summary: "Les instants gravés dans l'éternité : le coup franc de Hadji en 1998, les tirs au but de Bounou et l'envol d'En-Nesyri à 2,78m."
+            },
+            {
+                id: 5,
+                code: "COULOIR 06",
+                shortName: "Grands Stades",
+                title: "Couloir des Grands Stades & Horizon 2030",
+                years: "Infrastructures",
+                zCenter: -190,
+                length: 38,
+                width: 13,
+                slogan: "CATHÉDRALES DU FOOTBALL • HORIZON 2030",
+                summary: "Architecture des enceintes mythiques du Royaume : Complexe Mohammed V, Tanger, Rabat, Marrakech, Agadir et Grand Stade Hassan II."
+            },
+            {
+                id: 6,
+                code: "ROTONDE 07",
+                shortName: "Équipes & Trophées",
+                title: "Rotonde des Équipes par Période, Trophées & Relève",
+                years: "Hier, Aujourd'hui & Demain",
+                zCenter: -230,
+                length: 28,
+                width: 18,
+                slogan: "DIMA MAGHRIB • UNE NATION, UNE RELÈVE",
+                summary: "Les onze de légende par décennie, l'essor des Lionnes de l'Atlas, les sacres Futsal/U23 et les trophées en vitrine."
+            }
+        ];
+
+        const EXHIBITS_DATA = [
+            // ================= ESPACE 1 : HALL D'ENTRÉE (z = 0) =================
+            {
+                id: "ex-1-1",
+                roomId: 0,
+                type: "painting",
+                category: "Manifeste & Slogan",
+                wall: "left",
+                zOffset: -2,
+                year: "1956 – Présent",
+                title: "« DIMA MAGHRIB » : L'Âme d'un Peuple",
+                subtitle: "Plus qu'un slogan, un cri de ralliement universel",
+                visualStyle: "slogan-poster",
+                badgeText: "DIMA MAGHRIB",
+                jerseyNum: "12",
+                stats: [
+                    { label: "Devise", value: "Dima Maghrib" },
+                    { label: "Couleurs", value: "Rouge & Vert" },
+                    { label: "12e Homme", value: "Le Public Marocain" }
+                ],
+                description: "De Casablanca à Tanger, d'Oujda à Laâyoune et dans tous les stades du monde, le chant « Dima Maghrib » unit des millions de supporters. Il incarne la fidélité indéfectible envers le maillot national, la fierté culturelle et la communion entre les joueurs et leur public.",
+                figures: ["Le Public Marocain", "Les Ultras & Supporters", "L'Équipe Nationale"],
+                anecdote: "Lors de la Coupe du monde 2022, les chants marocains résonnant dans les stades de Doha ont été salués par la presse internationale comme la plus belle ambiance du tournoi."
+            },
+            {
+                id: "ex-1-2",
+                roomId: 0,
+                type: "vitrine",
+                category: "Pièce Centrale",
+                x: 0,
+                zOffset: 0,
+                artifact: "golden-crest",
+                year: "1956",
+                title: "L'Écusson & Le Ballon des Lions de l'Atlas",
+                subtitle: "Symbole de souveraineté et d'excellence sportive",
+                visualStyle: "trophy-card",
+                badgeText: "FRMF • 1956",
+                stats: [
+                    { label: "Fédération", value: "FRMF (1956)" },
+                    { label: "Emblème", value: "Lion de l'Atlas & Étoile" },
+                    { label: "Surnom", value: "Les Lions de l'Atlas" }
+                ],
+                description: "Dès l'indépendance du Royaume en 1956, la Fédération Royale Marocaine de Football (FRMF) structure les compétitions nationales et forge l'identité visuelle des Lions de l'Atlas, arborant fièrement le rouge et le vert du drapeau national.",
+                figures: ["FRMF", "Génération 1957", "Père Jégo"],
+                anecdote: "Le lion de l'Atlas, espèce emblématique des montagnes marocaines, symbolise le courage, la noblesse et la combativité de la sélection."
+            },
+            {
+                id: "ex-1-3",
+                roomId: 0,
+                type: "painting",
+                category: "Équipe Historique",
+                wall: "right",
+                zOffset: -2,
+                year: "1957 – 1960",
+                title: "La Première Sélection Nationale",
+                subtitle: "Les premiers pas internationaux aux Jeux Panarabes",
+                visualStyle: "team-lineup",
+                badgeText: "ÉQUIPE 1957",
+                formation: ["Benkassou", "Bettache • Tibari • Mahjoub", "Khalfi • Belmahjoub • Baba", "Ziani • Akesbi • Krimou • Rhadi"],
+                stats: [
+                    { label: "1er Match", value: "19 Octobre 1957" },
+                    { label: "Adversaire", value: "Irak (3 – 3)" },
+                    { label: "Pionniers", value: "Akesbi, Mahjoub, Tibari" }
+                ],
+                description: "En octobre 1957 à Beyrouth, le Maroc dispute la première rencontre officielle de son histoire face à l'Irak (3-3). Autour de joueurs déjà aguerris dans les plus grands championnats comme Abderrahmane Mahjoub et Hassan Akesbi, cette équipe pose les fondations d'une grande nation de football.",
+                figures: ["Hassan Akesbi", "Abderrahmane Mahjoub", "Mustapha Bettache"],
+                anecdote: "Hassan Akesbi demeure l'un des plus grands buteurs de l'histoire du championnat de France avec plus de 170 buts inscrits."
+            },
+
+            // ================= COULOIR 2 : PIONNIERS 1913-1970 (z = -34) =================
+            {
+                id: "ex-2-1",
+                roomId: 1,
+                type: "painting",
+                category: "Portrait de Légende",
+                wall: "left",
+                zOffset: 7,
+                year: "1917 – 1992",
+                title: "Larbi Benbarek — « La Perle Noire »",
+                subtitle: "Le premier génie planétaire né au Maroc",
+                visualStyle: "legend-portrait",
+                jerseyNum: "10",
+                badgeText: "LA PERLE NOIRE",
+                stats: [
+                    { label: "Origine", value: "Casablanca" },
+                    { label: "Clubs", value: "USM, OM, Atlético Madrid" },
+                    { label: "Palmarès", value: "Double Champion d'Espagne" }
+                ],
+                description: "Prodige formé dans les quartiers de Casablanca, Larbi Benbarek éblouit l'Europe dès la fin des années 1930. Sa technique veloutée, son élégance et sa frappe précise font de lui une légende vivante à Marseille puis à l'Atlético de Madrid.",
+                figures: ["Larbi Benbarek", "Helenio Herrera"],
+                anecdote: "Pelé déclara à son sujet : « Si je suis le roi du football, alors Larbi Benbarek en est le Dieu. »"
+            },
+            {
+                id: "ex-2-2",
+                roomId: 1,
+                type: "painting",
+                category: "Archive Historique",
+                wall: "right",
+                zOffset: 7,
+                year: "1937 – 1949",
+                title: "Le Berceau Casablancais & Le Père Jégo",
+                subtitle: "La naissance d'une école de jeu technique et créative",
+                visualStyle: "sepia-archive",
+                badgeText: "ÉCOLE CASABLANCAISE",
+                stats: [
+                    { label: "WAC", value: "Fondé en 1937" },
+                    { label: "RCA", value: "Fondé en 1949" },
+                    { label: "Mentor", value: "Père Jégo" }
+                ],
+                description: "Sous l'impulsion de figures visionnaires comme Mohamed Ben Lahcen Affani dit « Le Père Jégo », Casablanca devient le laboratoire du football marocain, forgeant deux styles complémentaires : la rigueur et le réalisme d'un côté, le jeu court et spectaculaire de l'autre.",
+                figures: ["Père Jégo", "Driss Bamous", "Mohamed Chtouki"],
+                anecdote: "Le derby de Casablanca entre le Wydad et le Raja est aujourd'hui classé parmi les derbys les plus spectaculaires au monde."
+            },
+            {
+                id: "ex-2-3",
+                roomId: 1,
+                type: "painting",
+                category: "Moment Inoubliable",
+                wall: "left",
+                zOffset: -7,
+                year: "3 Juin 1970",
+                title: "Mexico 1970 : Le But de Houmane face à la RFA",
+                subtitle: "Première sélection africaine qualifiée sur le terrain en Coupe du monde",
+                visualStyle: "moment-scene",
+                badgeText: "MEXICO 1970 • 1-2 RFA",
+                stats: [
+                    { label: "Stade", value: "Nou Camp, León" },
+                    { label: "21e minute", value: "Maroc 1 – 0 RFA" },
+                    { label: "Gardien héros", value: "Allal Benkassou" }
+                ],
+                description: "Pour son baptême en Coupe du monde face à l'Allemagne de l'Ouest de Beckenbauer et Gerd Müller, le Maroc stupéfie la planète à la 21e minute lorsque Houmane Jarir ouvre le score. Les Lions ne cèdent qu'en fin de match (1-2) avant de décrocher un nul face à la Bulgarie (1-1).",
+                figures: ["Houmane Jarir", "Allal Benkassou", "Maouhoub Ghazouani", "Driss Bamous"],
+                anecdote: "À la mi-temps du match face à la RFA, le Maroc menait 1-0 devant des millions de téléspectateurs stupéfaits."
+            },
+            {
+                id: "ex-2-4",
+                roomId: 1,
+                type: "painting",
+                category: "Équipe par Période",
+                wall: "right",
+                zOffset: -7,
+                year: "1970",
+                title: "L'Équipe Type de Mexico 1970",
+                subtitle: "Les pionniers de la scène mondiale",
+                visualStyle: "team-lineup",
+                badgeText: "ONZE 1970",
+                formation: ["Allal Benkassou", "Boujemaa • Lamrani • Khanousi • Slimani", "Bamous • Maaroufi • Ghazouani", "Faras • Houmane • El Filali"],
+                stats: [
+                    { label: "Sélectionneur", value: "Blagoja Vidinić" },
+                    { label: "Capitaine", value: "Driss Bamous" },
+                    { label: "Exploit", value: "1er point africain au Mondial" }
+                ],
+                description: "Composée exclusivement de joueurs évoluant dans le championnat marocain, la sélection de 1970 a ouvert la voie à tout le continent africain en prouvant qu'elle pouvait rivaliser avec les meilleures nations mondiales.",
+                figures: ["Allal Benkassou", "Driss Bamous", "Maouhoub Ghazouani"],
+                anecdote: "Maouhoub Ghazouani a inscrit le but égalisateur face à la Bulgarie (1-1), offrant le premier point de l'histoire du continent en Coupe du monde."
+            },
+
+            // ================= GALERIE 3 : 1976 & 1986 (z = -70) =================
+            {
+                id: "ex-3-1",
+                roomId: 2,
+                type: "painting",
+                category: "Moment Inoubliable",
+                wall: "left",
+                zOffset: 6,
+                year: "14 Mars 1976",
+                title: "Addis-Abeba 1976 : Le Boulet de Canon de Baba",
+                subtitle: "86e minute : le but qui offre la Coupe d'Afrique au Maroc",
+                visualStyle: "moment-scene",
+                badgeText: "CAN 1976 • CHAMPIONS",
+                stats: [
+                    { label: "Score décisif", value: "Maroc 1 – 1 Guinée" },
+                    { label: "Buteur 86e min", value: "Ahmed Makrouh (Baba)" },
+                    { label: "Parcours", value: "Invaincu (6 matchs)" }
+                ],
+                description: "À quatre minutes de la fin du match décisif à Addis-Abeba, le Maroc est mené 1-0 par la Guinée. Ahmed Makrouh dit « Baba » déclenche alors une frappe sèche des 20 mètres qui se loge au fond des filets et offre au Royaume sa première Coupe d'Afrique des Nations.",
+                figures: ["Ahmed Makrouh (Baba)", "Ahmed Faras", "Abdelmajid Dolmy", "Mohammed Hazzaz"],
+                anecdote: "La sélection 1976 est restée invaincue tout au long du tournoi en Éthiopie."
+            },
+            {
+                id: "ex-3-2",
+                roomId: 2,
+                type: "vitrine",
+                category: "Trophée Historique",
+                x: 0,
+                zOffset: 0,
+                artifact: "can-trophy",
+                year: "1976 & 1986",
+                title: "La Coupe d'Afrique 1976 & Le Ballon Azteca 1986",
+                subtitle: "Les reliques de deux décennies d'or",
+                visualStyle: "trophy-card",
+                badgeText: "TROPHÉE CAN 76",
+                stats: [
+                    { label: "CAN 1976", value: "Vainqueur (Éthiopie)" },
+                    { label: "Mondial 1986", value: "1er du Groupe F (Mexique)" },
+                    { label: "Ballons d'Or CAF", value: "Faras (75), Timoumi (85), Zaki (86)" }
+                ],
+                description: "Symbole de la consécration continentale de 1976 et du rayonnement mondial de 1986, cette vitrine célèbre une génération dorée qui a offert trois Ballons d'Or africains au Maroc en onze ans.",
+                figures: ["Ahmed Faras", "Mohamed Timoumi", "Badou Zaki"],
+                anecdote: "Le Maroc est l'un des rares pays à avoir vu trois de ses joueurs sacrés Ballon d'Or africain sur cette période."
+            },
+            {
+                id: "ex-3-3",
+                roomId: 2,
+                type: "painting",
+                category: "Moment Inoubliable",
+                wall: "right",
+                zOffset: 6,
+                year: "11 Juin 1986",
+                title: "Monterrey 1986 : Maroc 3 – 1 Portugal",
+                subtitle: "Premier pays africain et arabe en 8es de finale du Mondial",
+                visualStyle: "moment-scene",
+                badgeText: "MEXICO 86 • 3-1 PORTUGAL",
+                stats: [
+                    { label: "Doublé historique", value: "Abderrazak Khairi (19', 26')" },
+                    { label: "3e But", value: "Abdelkrim Merry (Krimau) 62'" },
+                    { label: "Groupe F", value: "1er devant Angleterre & Pologne" }
+                ],
+                description: "Après deux nuls héroïques face à la Pologne (0-0) et l'Angleterre (0-0), les Lions de l'Atlas livrent un récital offensif face au Portugal (3-1). Le doublé d'Abderrazak Khairi et le but de Krimau qualifient le Maroc en tête de son groupe.",
+                figures: ["José Faria", "Abderrazak Khairi", "Abdelkrim Merry (Krimau)", "Aziz Bouderbala"],
+                anecdote: "En huitièmes de finale face à la RFA, le Maroc résiste pendant 88 minutes avant de s'incliner sur un coup franc de Matthäus (0-1)."
+            },
+            {
+                id: "ex-3-4",
+                roomId: 2,
+                type: "painting",
+                category: "Équipe par Période",
+                wall: "left",
+                zOffset: -7,
+                year: "1986",
+                title: "L'Équipe Mythique de Mexico 1986",
+                subtitle: "La génération d'or de José Faria",
+                visualStyle: "team-lineup",
+                badgeText: "ONZE 1986",
+                formation: ["Badou Zaki (C)", "Khalifa • Bouyahyaoui • Biyaz • Lamriss", "Dolmy • El Haddaoui • Timoumi • Bouderbala", "Khairi • Krimau"],
+                stats: [
+                    { label: "Sélectionneur", value: "José Faria (Mehdi)" },
+                    { label: "Capitaine", value: "Badou Zaki" },
+                    { label: "Style", value: "Technique & Discipline" }
+                ],
+                description: "Alliant la virtuosité de Timoumi, Bouderbala et Dolmy à la solidité d'une défense articulée autour de Badou Zaki, ce onze de légende a changé à jamais le regard du monde sur le football africain.",
+                figures: ["Badou Zaki", "Abdelmajid Dolmy", "Aziz Bouderbala", "Mohamed Timoumi"],
+                anecdote: "Abdelmajid Dolmy, surnommé « Le Maestro », a disputé plus de 140 matchs avec les Lions sans jamais recevoir un seul carton rouge."
+            },
+
+            // ================= COULOIR 4 : STARS & LÉGENDES (z = -110) =================
+            {
+                id: "ex-4-1",
+                roomId: 3,
+                type: "painting",
+                category: "Portrait de Légende",
+                wall: "left",
+                zOffset: 12,
+                year: "1975 – 1976",
+                title: "Ahmed Faras — Le Capitaine Éternel",
+                subtitle: "Ballon d'Or Africain 1975 & Champion d'Afrique 1976",
+                visualStyle: "legend-portrait",
+                jerseyNum: "9",
+                badgeText: "BALLON D'OR 1975",
+                stats: [
+                    { label: "Distinction", value: "Ballon d'Or Africain 1975" },
+                    { label: "Club", value: "Chabab Mohammédia" },
+                    { label: "Sacre", value: "Capitaine CAN 1976" }
+                ],
+                description: "Attaquant élégant doté d'un jeu de tête remarquable et d'un sens inné du but, Ahmed Faras a guidé la sélection marocaine vers son premier sacre continental en 1976.",
+                figures: ["Ahmed Faras"],
+                anecdote: "Fidèle toute sa vie au Chabab Mohammédia, il est resté pendant plus de trente ans le meilleur buteur de l'histoire de l'équipe nationale."
+            },
+            {
+                id: "ex-4-2",
+                roomId: 3,
+                type: "painting",
+                category: "Portrait de Légende",
+                wall: "right",
+                zOffset: 12,
+                year: "1986",
+                title: "Badou Zaki — Le Rempart de l'Atlas",
+                subtitle: "Ballon d'Or Africain 1986 & Capitaine de Mexico",
+                visualStyle: "legend-portrait",
+                jerseyNum: "1",
+                badgeText: "BALLON D'OR 1986",
+                stats: [
+                    { label: "Distinction", value: "Ballon d'Or Africain 1986" },
+                    { label: "Clubs", value: "WAC, RCD Majorque" },
+                    { label: "Sélectionneur", value: "Finaliste CAN 2004" }
+                ],
+                description: "Gardien aux réflexes prodigieux et capitaine charismatique, Badou Zaki a incarné l'invincibilité marocaine face à l'Angleterre et la Pologne en 1986 avant de briller en Liga espagnole.",
+                figures: ["Badou Zaki"],
+                anecdote: "Devenu sélectionneur, il mena également le Maroc jusqu'en finale de la Coupe d'Afrique des Nations en 2004."
+            },
+            {
+                id: "ex-4-3",
+                roomId: 3,
+                type: "painting",
+                category: "Portrait de Légende",
+                wall: "left",
+                zOffset: 0,
+                year: "1985 – 1986",
+                title: "Mohamed Timoumi — L'Artiste du Milieu",
+                subtitle: "Ballon d'Or Africain 1985 & Vainqueur C1 Africaine",
+                visualStyle: "legend-portrait",
+                jerseyNum: "10",
+                badgeText: "BALLON D'OR 1985",
+                stats: [
+                    { label: "Distinction", value: "Ballon d'Or Africain 1985" },
+                    { label: "Club", value: "AS FAR Rabat" },
+                    { label: "Qualité", value: "Dribbles & Vision" }
+                ],
+                description: "Meneur de jeu au pied gauche magique, Mohamed Timoumi a remporté la Coupe des clubs champions africains avec l'AS FAR en 1985 avant d'illuminer le Mondial 1986.",
+                figures: ["Mohamed Timoumi"],
+                anecdote: "Sa maîtrise technique faisait de lui le chef d'orchestre naturel de l'attaque marocaine."
+            },
+            {
+                id: "ex-4-4",
+                roomId: 3,
+                type: "painting",
+                category: "Portrait de Légende",
+                wall: "right",
+                zOffset: 0,
+                year: "1998",
+                title: "Mustapha Hadji & Noureddine Naybet",
+                subtitle: "Les icônes de la génération France 1998",
+                visualStyle: "legend-portrait",
+                jerseyNum: "7",
+                badgeText: "BALLON D'OR 1998",
+                stats: [
+                    { label: "Mustapha Hadji", value: "Ballon d'Or Africain 1998" },
+                    { label: "Noureddine Naybet", value: "115 Sélections • Capitaine" },
+                    { label: "Mondial 1998", value: "Maroc 3 – 0 Écosse" }
+                ],
+                description: "Tandem symbolique de la fin des années 1990 : Mustapha Hadji, génie offensif sacré Ballon d'Or africain en 1998, et Noureddine Naybet, défenseur central de classe mondiale au Deportivo La Corogne.",
+                figures: ["Mustapha Hadji", "Noureddine Naybet", "Salaheddine Bassir"],
+                anecdote: "Le ciseau acrobatique de Mustapha Hadji face à l'Égypte à la CAN 1998 reste l'un des plus beaux buts de l'histoire du continent."
+            },
+            {
+                id: "ex-4-5",
+                roomId: 3,
+                type: "painting",
+                category: "Portrait de Légende",
+                wall: "left",
+                zOffset: -12,
+                year: "2018 – Présent",
+                title: "Hakim Ziyech & Yassine Bounou",
+                subtitle: "La magie créative et l'assurance ultime",
+                visualStyle: "legend-portrait",
+                jerseyNum: "7",
+                badgeText: "GÉNÉRATION DORÉE",
+                stats: [
+                    { label: "Hakim Ziyech", value: "Pied gauche magique • Ajax / Chelsea" },
+                    { label: "Yassine Bounou", value: "Trophée Zamora & Héros 2022" },
+                    { label: "Impact", value: "Demi-finalistes Mondiaux" }
+                ],
+                description: "Architectes majeurs du renouveau des Lions de l'Atlas, Hakim Ziyech par sa créativité et ses passes décisives, et Yassine Bounou par son sang-froid légendaire sur la ligne de but, ont porté le Maroc au sommet mondial.",
+                figures: ["Hakim Ziyech", "Yassine Bounou"],
+                anecdote: "Yassine Bounou est devenu le premier gardien africain de l'histoire à réaliser trois clean sheets lors d'une même édition de Coupe du monde en 2022."
+            },
+            {
+                id: "ex-4-6",
+                roomId: 3,
+                type: "painting",
+                category: "Portrait de Légende",
+                wall: "right",
+                zOffset: -12,
+                year: "2018 – Présent",
+                title: "Achraf Hakimi — Le Lion Indomptable",
+                subtitle: "La référence mondiale au poste de latéral droit",
+                visualStyle: "legend-portrait",
+                jerseyNum: "2",
+                badgeText: "ICÔNE MONDIALE",
+                stats: [
+                    { label: "Clubs", value: "Real Madrid, Inter, PSG" },
+                    { label: "JO Paris 2024", value: "Capitaine Médaillé de Bronze" },
+                    { label: "Geste culte", value: "La Panenka vs Espagne 2022" }
+                ],
+                description: "Formé au Real Madrid et sacré champion d'Europe et d'Italie, Achraf Hakimi incarne la vitesse, l'audace et l'attachement viscéral au Maroc, menant également la sélection olympique au podium à Paris en 2024.",
+                figures: ["Achraf Hakimi", "Brahim Diaz", "Noussair Mazraoui"],
+                anecdote: "Sa panenka face à l'Espagne en huitièmes de finale du Mondial 2022 a fait chavirer tout le Royaume."
+            },
+
+            // ================= GALERIE 5 : 2022 & MOMENTS INOUBLIABLES (z = -150) =================
+            {
+                id: "ex-5-1",
+                roomId: 4,
+                type: "painting",
+                category: "Moment Inoubliable",
+                wall: "left",
+                zOffset: 6,
+                year: "6 Décembre 2022",
+                title: "La Séance Légendaire face à l'Espagne",
+                subtitle: "Maroc 0 – 0 Espagne (3 – 0 aux tirs au but)",
+                visualStyle: "moment-scene",
+                badgeText: "0-0 (3-0 TAB) • ESPAGNE",
+                stats: [
+                    { label: "Arrêts Bounou", value: "0 but encaissé aux TAB" },
+                    { label: "Tir vainqueur", value: "Panenka d'Achraf Hakimi" },
+                    { label: "Qualification", value: "1er Quart de Finale" }
+                ],
+                description: "Au terme de 120 minutes d'une intensité tactique héroïque au stade Education City, Yassine Bounou dégoûte les tireurs espagnols avant qu'Achraf Hakimi ne scelle la qualification d'une panenka historique.",
+                figures: ["Yassine Bounou", "Achraf Hakimi", "Sofyan Amrabat", "Walid Regragui"],
+                anecdote: "Sofyan Amrabat a parcouru près de 15 kilomètres durant cette rencontre malgré une blessure au dos."
+            },
+            {
+                id: "ex-5-2",
+                roomId: 4,
+                type: "vitrine",
+                category: "Monument 3D",
+                x: 0,
+                zOffset: 0,
+                artifact: "qatar-monument",
+                year: "Décembre 2022",
+                title: "« DIRO NIYA • SIR SIR SIR » — Le Carré d'As Mondial",
+                subtitle: "Première nation africaine et arabe en demi-finale de Coupe du monde",
+                visualStyle: "trophy-card",
+                badgeText: "TOP 4 MONDIAL 2022",
+                stats: [
+                    { label: "Philosophie", value: "Diro Niya (Walid Regragui)" },
+                    { label: "Classement FIFA", value: "4e Mondial" },
+                    { label: "Décoration", value: "Ouissam du Trône" }
+                ],
+                description: "Porté par le slogan « Diro Niya » instauré par Walid Regragui et le cri de ralliement « Sir Sir Sir », le Maroc a brisé le plafond de verre du football africain et arabe au Qatar en décembre 2022.",
+                figures: ["Walid Regragui", "Romain Saïss", "Youssef En-Nesyri", "Azzedine Ounahi"],
+                anecdote: "Plus d'un million de Marocains ont accueilli les Lions de l'Atlas entre l'aéroport de Rabat-Salé et le Palais Royal."
+            },
+            {
+                id: "ex-5-3",
+                roomId: 4,
+                type: "painting",
+                category: "Moment Inoubliable",
+                wall: "right",
+                zOffset: 6,
+                year: "10 Décembre 2022",
+                title: "L'Envol à 2,78m de Youssef En-Nesyri",
+                subtitle: "Maroc 1 – 0 Portugal : Le but qui envoie un continent en demi-finale",
+                visualStyle: "moment-scene",
+                badgeText: "1-0 PORTUGAL • 42e MIN",
+                stats: [
+                    { label: "Hauteur du saut", value: "2,78 mètres" },
+                    { label: "Passeur décisif", value: "Yahia Attiat-Allah" },
+                    { label: "Exploit", value: "1re Demi-Finale Africaine" }
+                ],
+                description: "À la 42e minute du quart de finale au stade Al-Thumama, Youssef En-Nesyri s'élève à 2,78 mètres pour reprendre de la tête un centre de Yahia Attiat-Allah et propulser le Maroc dans l'histoire universelle du football.",
+                figures: ["Youssef En-Nesyri", "Yahia Attiat-Allah", "Jawad El Yamiq"],
+                anecdote: "La détente verticale de Youssef En-Nesyri sur cette action a dépassé tous les records mesurés en Coupe du monde."
+            },
+            {
+                id: "ex-5-4",
+                roomId: 4,
+                type: "painting",
+                category: "Moment Inoubliable",
+                wall: "left",
+                zOffset: -7,
+                year: "1998 – 2018",
+                title: "Les Clameurs de Saint-Étienne & Kaliningrad",
+                subtitle: "Maroc 3 – 0 Écosse (1998) & Maroc 2 – 2 Espagne (2018)",
+                visualStyle: "moment-scene",
+                badgeText: "ÉMOTIONS MONDIALES",
+                stats: [
+                    { label: "1998 vs Écosse", value: "3 – 0 (Bassir x2, Hadda)" },
+                    { label: "2018 vs Espagne", value: "2 – 2 (Boutaïb, En-Nesyri)" },
+                    { label: "Ferveur", value: "Inoubliable" }
+                ],
+                description: "Avant 2022, deux soirées mondiales avaient déjà marqué les esprits : la démonstration 3-0 face à l'Écosse en 1998 avec le doublé de Salaheddine Bassir, et le match héroïque face à l'Espagne en Russie en 2018.",
+                figures: ["Salaheddine Bassir", "Abdeljalil Hadda (Camacho)", "Khalid Boutaïb", "Hervé Renard"],
+                anecdote: "Le coup de tête rageur de Youssef En-Nesyri face à l'Espagne en 2018 annonçait déjà l'éclosion d'un grand buteur mondial."
+            },
+
+            // ================= COULOIR 6 : GRANDS STADES & HORIZON 2030 (z = -190) =================
+            {
+                id: "ex-6-1",
+                roomId: 5,
+                type: "painting",
+                category: "Grand Stade",
+                wall: "left",
+                zOffset: 12,
+                year: "Inauguré en 1955",
+                title: "Complexe Sportif Mohammed V — « Donor »",
+                subtitle: "Le temple mythique du football casablancais",
+                visualStyle: "stadium-arch",
+                badgeText: "CASABLANCA • DONOR",
+                stats: [
+                    { label: "Ville", value: "Casablanca" },
+                    { label: "Atmosphère", value: "Légendaire (Curva Nord & Sud)" },
+                    { label: "Événements", value: "CAN 1988, Finales CAF" }
+                ],
+                description: "Situé au cœur du quartier Maârif à Casablanca, le Complexe Mohammed V — affectueusement surnommé « Donor » — est le théâtre des plus grandes soirées africaines du Raja, du Wydad et des Lions de l'Atlas.",
+                figures: ["Wydad AC", "Raja CA", "Équipe Nationale"],
+                anecdote: "Les tifos monumentaux déployés dans les virages de Donor comptent parmi les plus célèbres au monde."
+            },
+            {
+                id: "ex-6-2",
+                roomId: 5,
+                type: "painting",
+                category: "Grand Stade",
+                wall: "right",
+                zOffset: 12,
+                year: "Rabat",
+                title: "Complexe Sportif Prince Moulay Abdellah",
+                subtitle: "La forteresse des Lions et des Lionnes à Rabat",
+                visualStyle: "stadium-arch",
+                badgeText: "RABAT • CAPITALE",
+                stats: [
+                    { label: "Ville", value: "Rabat" },
+                    { label: "Record", value: "+50 000 spectateurs (CAN Fém. 2022)" },
+                    { label: "Modernisation", value: "Nouvelle enceinte ultramoderne" }
+                ],
+                description: "Enceinte emblématique de la capitale Rabat, entièrement reconstruite selon les plus hauts standards internationaux pour accueillir la CAN 2025 et la Coupe du monde 2030.",
+                figures: ["AS FAR", "Lions de l'Atlas", "Lionnes de l'Atlas"],
+                anecdote: "C'est dans cette enceinte que les Lionnes de l'Atlas ont battu le record africain d'affluence pour un match féminin en juillet 2022."
+            },
+            {
+                id: "ex-6-3",
+                roomId: 5,
+                type: "painting",
+                category: "Grand Stade",
+                wall: "left",
+                zOffset: 0,
+                year: "Tanger",
+                title: "Grand Stade de Tanger (Ibn Batouta)",
+                subtitle: "Le joyau du Détroit face à la Méditerranée",
+                visualStyle: "stadium-arch",
+                badgeText: "TANGER • IBN BATOUTA",
+                stats: [
+                    { label: "Ville", value: "Tanger" },
+                    { label: "Compétitions", value: "Mondial des Clubs FIFA, Supercoupes" },
+                    { label: "Capacité", value: "+65 000 places" }
+                ],
+                description: "Porte d'entrée entre l'Afrique et l'Europe, le Grand Stade de Tanger s'est imposé comme une enceinte majeure du football mondial, accueillant la Coupe du monde des clubs de la FIFA et de grandes affiches internationales.",
+                figures: ["Ittihad de Tanger", "Mondial des Clubs FIFA"],
+                anecdote: "Le Maroc y a notamment dominé le Brésil (2-1) en match de gala en mars 2023 devant une foule en délire."
+            },
+            {
+                id: "ex-6-4",
+                roomId: 5,
+                type: "painting",
+                category: "Grand Stade",
+                wall: "right",
+                zOffset: 0,
+                year: "Marrakech & Agadir",
+                title: "Grands Stades de Marrakech & d'Agadir (Adrar)",
+                subtitle: "L'alliance de l'architecture marocaine et de la modernité",
+                visualStyle: "stadium-arch",
+                badgeText: "MARRAKECH • AGADIR",
+                stats: [
+                    { label: "Marrakech", value: "Architecture inspirée des remparts" },
+                    { label: "Agadir (Adrar)", value: "Design inspiré de l'Atlas" },
+                    { label: "Rôle", value: "Terres d'accueil CAN & Mondial" }
+                ],
+                description: "Avec leurs lignes architecturales ancrées dans le patrimoine régional, les grands stades de Marrakech et d'Agadir offrent des écrins spectaculaires au pied des montagnes de l'Atlas.",
+                figures: ["Kawkab Marrakech", "Hassania Agadir"],
+                anecdote: "Ces deux enceintes ont accueilli de nombreuses finales continentales et rencontres de Coupe du monde des clubs."
+            },
+            {
+                id: "ex-6-5",
+                roomId: 5,
+                type: "painting",
+                category: "Horizon 2030",
+                wall: "left",
+                zOffset: -12,
+                year: "Horizon 2030",
+                title: "Grand Stade Hassan II (Benslimane / Casablanca)",
+                subtitle: "Le futur monument mondial inspiré du Moussem marocain",
+                visualStyle: "stadium-arch",
+                badgeText: "MONDIAL 2030 • 115 000 PLACES",
+                stats: [
+                    { label: "Capacité prévue", value: "115 000 spectateurs" },
+                    { label: "Architecture", value: "Toiture en tente traditionnelle" },
+                    { label: "Événement", value: "Coupe du Monde FIFA 2030" }
+                ],
+                description: "Conçu pour devenir l'un des plus grands stades de la planète à l'occasion de la Coupe du monde 2030 co-organisée par le Maroc, l'Espagne et le Portugal, le Grand Stade Hassan II marie prouesse technologique et tradition marocaine.",
+                figures: ["Maroc • Espagne • Portugal 2030"],
+                anecdote: "La Coupe du monde 2030 célébrera le centenaire de la compétition sur trois continents."
+            },
+
+            // ================= ROTONDE 7 : ÉQUIPES PAR PÉRIODE, TROPHÉES & RELÈVE (z = -230) =================
+            {
+                id: "ex-7-1",
+                roomId: 6,
+                type: "painting",
+                category: "Équipe par Période",
+                wall: "left",
+                zOffset: 6,
+                year: "Décembre 2022",
+                title: "L'Équipe Historique du Qatar 2022",
+                subtitle: "Les 11 guerriers de Walid Regragui",
+                visualStyle: "team-lineup",
+                badgeText: "ONZE 2022 • TOP 4",
+                formation: ["Yassine Bounou", "Hakimi • Aguerd • Saïss (C) • Mazraoui", "Ounahi • Amrabat • Amallah", "Ziyech • En-Nesyri • Boufal"],
+                stats: [
+                    { label: "Sélectionneur", value: "Walid Regragui" },
+                    { label: "Capitaine", value: "Romain Saïss" },
+                    { label: "Palmarès", value: "Demi-finalistes Mondiaux" }
+                ],
+                description: "Un collectif d'une solidarité exceptionnelle, capable de neutraliser les meilleures attaques d'Europe tout en déployant des transitions fulgurantes portées par Hakimi, Ziyech, Ounahi et Boufal.",
+                figures: ["Walid Regragui", "Yassine Bounou", "Achraf Hakimi", "Sofyan Amrabat"],
+                anecdote: "Ce groupe a inspiré toute une génération de jeunes footballeurs à travers l'Afrique et le monde."
+            },
+            {
+                id: "ex-7-2",
+                roomId: 6,
+                type: "vitrine",
+                category: "Constellation de Trophées",
+                x: 0,
+                zOffset: 0,
+                artifact: "crown-globe",
+                year: "2018 – Présent",
+                title: "Constellation des Sacres : CHAN, Futsal, U23 & U20",
+                subtitle: "La domination multidimensionnelle du football marocain",
+                visualStyle: "trophy-card",
+                badgeText: "SACRES CONTINENTAUX & MONDIAUX",
+                stats: [
+                    { label: "CHAN", value: "Double Vainqueur (2018, 2020)" },
+                    { label: "Futsal", value: "Triple Champion d'Afrique & Top Mondial" },
+                    { label: "Jeunes & JO", value: "Bronze JO 2024 & Sacre Mondial U20" }
+                ],
+                description: "Au-delà de l'équipe première, le Maroc règne sur le continent en Futsal sous la direction de Hicham Dguig, remporte deux CHAN consécutifs, décroche la médaille de bronze olympique à Paris en 2024 et s'illustre dans toutes les catégories de jeunes.",
+                figures: ["Hicham Dguig", "Soufiane El Mesrar", "Tarik Sektioui", "Soufiane Rahimi"],
+                anecdote: "Soufiane Rahimi a terminé meilleur buteur du tournoi olympique de football aux JO de Paris 2024 avec 8 réalisations."
+            },
+            {
+                id: "ex-7-3",
+                roomId: 6,
+                type: "painting",
+                category: "Équipe Féminine",
+                wall: "right",
+                zOffset: 6,
+                year: "2022 – Présent",
+                title: "Les Lionnes de l'Atlas — L'Épopée Féminine",
+                subtitle: "Finalistes CAN 2022 & Huitièmes de finale Mondial 2023",
+                visualStyle: "team-lineup",
+                badgeText: "LIONNES DE L'ATLAS",
+                formation: ["Khadija Er-Rmichi", "Redouani • El Chad • Benzina • Mrabet", "Nakkach • Chebbak (C) • Tagnaout", "Ouzraoui • Jraïdi • Lahmari"],
+                stats: [
+                    { label: "CAN 2022", value: "Vice-Championnes d'Afrique" },
+                    { label: "Mondial 2023", value: "8es de finale (1re participation)" },
+                    { label: "Capitaine", value: "Ghizlane Chebbak" }
+                ],
+                description: "Portées par une structuration professionnelle exemplaire, les Lionnes de l'Atlas ont écrit une page historique en Australie en 2023 en devenant la première sélection arabe à atteindre les huitièmes de finale d'une Coupe du monde féminine.",
+                figures: ["Ghizlane Chebbak", "Khadija Er-Rmichi", "Anissa Lahmari", "Ibtissam Jraïdi"],
+                anecdote: "Nouhaila Benzina est également entrée dans l'histoire en devenant la première joueuse à disputer un match de Coupe du monde senior en portant le hijab."
+            },
+            {
+                id: "ex-7-4",
+                roomId: 6,
+                type: "painting",
+                category: "Formation & Avenir",
+                wall: "left",
+                zOffset: -7,
+                year: "2009 – Présent",
+                title: "L'Académie Mohammed VI & Le Complexe de Maâmora",
+                subtitle: "La fabrique des champions de demain",
+                visualStyle: "stadium-arch",
+                badgeText: "ACADÉMIE MOHAMMED VI",
+                stats: [
+                    { label: "Académie", value: "Inaugurée en 2009 (Salé)" },
+                    { label: "Complexe Maâmora", value: "29,3 hectares d'excellence" },
+                    { label: "Talents formés", value: "En-Nesyri, Aguerd, Ounahi..." }
+                ],
+                description: "Modèle de référence mondiale alliant excellence académique et préparation sportive de pointe, l'Académie Mohammed VI et le Complexe de Maâmora garantissent la pérennité du succès marocain pour les décennies à venir.",
+                figures: ["Youssef En-Nesyri", "Nayef Aguerd", "Azzedine Ounahi", "Abdelhamid Aït Boudlal"],
+                anecdote: "Le Complexe Mohammed VI de Football accueille l'ensemble des sélections nationales marocaines ainsi que de nombreuses délégations internationales."
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 3. VARIABLES GLOBALES & ÉTAT DE LA SCÈNE 3D
+         * ============================================================================
+         */
+        let scene, camera, renderer, raycaster;
+        let interactiveMeshes = [];
+        let animatedArtifacts = [];
+        let animatedBanners = [];
+        let animatedScoreboards = [];
+        let exhibitMaterials = {}; // Permet de remplacer la texture si l'utilisateur importe une photo
+
+        let currentRoomIndex = 0;
+        let currentExhibitIndex = 0;
+        let isGuidedMode = false;
+        let isModalOpen = false;
+        let matchDatabase = null;
+        let matchDatabaseLoading = false;
+        let selectedOpponent = "Afrique du Sud";
+        let opponentLetter = "Tous";
+
+        const player = {
+            position: new THREE.Vector3(0, 1.75, 7.5),
+            yaw: 0,
+            pitch: 0,
+            targetPos: null,
+            targetYaw: null,
+            targetPitch: null
+        };
+
+        const keys = { forward: false, backward: false, left: false, right: false };
+        let isDragging = false;
+        let dragDistance = 0;
+        let prevPointer = { x: 0, y: 0 };
+        let pointerNDC = new THREE.Vector2(0, 0);
+        let hoveredExhibit = null;
+
+        const ROOM_HEIGHT = 7.6;
+
+        /**
+         * ============================================================================
+         * 4. GÉNÉRATION DE TEXTURES PROCÉDURALES (PHOTOS, PORTRAITS, STADES, ÉQUIPES)
+         * ============================================================================
+         */
+        function createZelligeFloorTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#EFE7DA';
+            ctx.fillRect(0, 0, 512, 512);
+
+            ctx.strokeStyle = 'rgba(197, 160, 89, 0.28)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(4, 4, 504, 504);
+
+            // Étoile octogonale marocaine
+            ctx.save();
+            ctx.translate(256, 256);
+            ctx.strokeStyle = 'rgba(0, 98, 51, 0.16)';
+            ctx.lineWidth = 2.5;
+            for (let i = 0; i < 2; i++) {
+                ctx.save();
+                ctx.rotate((i * Math.PI) / 4);
+                ctx.strokeRect(-72, -72, 144, 144);
+                ctx.restore();
+            }
+            ctx.fillStyle = 'rgba(193, 39, 45, 0.14)';
+            ctx.beginPath();
+            ctx.arc(0, 0, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(9, 130);
+            return tex;
+        }
+
+        function createPlasterWallTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#F6F0E6';
+            ctx.fillRect(0, 0, 512, 512);
+
+            for (let i = 0; i < 3000; i++) {
+                const x = Math.random() * 512;
+                const y = Math.random() * 512;
+                const alpha = Math.random() * 0.035;
+                ctx.fillStyle = i % 2 === 0 ? `rgba(180, 155, 120, ${alpha})` : `rgba(255, 255, 255, ${alpha})`;
+                ctx.fillRect(x, y, 3, 3);
+            }
+
+            // Frise zellige en bas de mur
+            ctx.fillStyle = 'rgba(0, 98, 51, 0.14)';
+            ctx.fillRect(0, 468, 512, 44);
+            ctx.fillStyle = 'rgba(197, 160, 89, 0.45)';
+            ctx.fillRect(0, 464, 512, 5);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            return tex;
+        }
+
+        function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 5) {
+            const words = text.split(' ');
+            let line = '';
+            let lineCount = 0;
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+                    ctx.fillText(line.trim(), x, y);
+                    line = words[n] + ' ';
+                    y += lineHeight;
+                    lineCount++;
+                    if (lineCount >= maxLines - 1) break;
+                } else {
+                    line = testLine;
+                }
+            }
+            if (lineCount < maxLines) {
+                ctx.fillText(line.trim(), x, y);
+            }
+        }
+
+        // Génère un visuel riche d'archive/portrait/stade/équipe et retourne aussi son DataURL pour la modale
+        function generateExhibitVisual(exhibit) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 720;
+            const ctx = canvas.getContext('2d');
+
+            // Fond papier éditorial
+            const grad = ctx.createLinearGradient(0, 0, 1024, 720);
+            grad.addColorStop(0, '#FCF8F2');
+            grad.addColorStop(1, '#EFE4D2');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1024, 720);
+
+            // Cadre intérieur laiton
+            ctx.strokeStyle = '#C5A059';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(22, 22, 980, 676);
+
+            // Zone Illustration / Photo à gauche (x: 48..458, y: 52..668)
+            const ax = 48, ay = 52, aw = 410, ah = 616;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(ax, ay, aw, ah);
+            ctx.clip();
+
+            const style = exhibit.visualStyle || 'moment-scene';
+
+            if (style === 'legend-portrait') {
+                // Portrait stylisé de légende avec maillot rouge & vert et numéro d'or
+                const pGrad = ctx.createLinearGradient(ax, ay, ax + aw, ay + ah);
+                pGrad.addColorStop(0, '#9E1B22');
+                pGrad.addColorStop(0.55, '#591014');
+                pGrad.addColorStop(1, '#00381D');
+                ctx.fillStyle = pGrad;
+                ctx.fillRect(ax, ay, aw, ah);
+
+                // Halo doré derrière la silhouette
+                const halo = ctx.createRadialGradient(ax + aw / 2, ay + 230, 20, ax + aw / 2, ay + 230, 180);
+                halo.addColorStop(0, 'rgba(212, 175, 55, 0.55)');
+                halo.addColorStop(1, 'rgba(212, 175, 55, 0)');
+                ctx.fillStyle = halo;
+                ctx.fillRect(ax, ay, aw, ah);
+
+                // Épaules & Maillot historique stylisé
+                ctx.fillStyle = '#C1272D';
+                ctx.beginPath();
+                ctx.moveTo(ax + 65, ay + ah);
+                ctx.quadraticCurveTo(ax + 85, ay + 350, ax + aw / 2, ay + 345);
+                ctx.quadraticCurveTo(ax + aw - 85, ay + 350, ax + aw - 65, ay + ah);
+                ctx.fill();
+
+                // Col vert émeraude
+                ctx.fillStyle = '#006233';
+                ctx.beginPath();
+                ctx.moveTo(ax + aw / 2 - 42, ay + 345);
+                ctx.lineTo(ax + aw / 2, ay + 405);
+                ctx.lineTo(ax + aw / 2 + 42, ay + 345);
+                ctx.closePath();
+                ctx.fill();
+
+                // Silhouette buste/tête iconique
+                ctx.fillStyle = '#1C1917';
+                ctx.beginPath();
+                ctx.arc(ax + aw / 2, ay + 245, 76, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Numéro de maillot monumental
+                ctx.fillStyle = '#F5EFE6';
+                ctx.font = 'bold 92px Georgia, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`#${exhibit.jerseyNum || '10'}`, ax + aw / 2, ay + 520);
+
+            } else if (style === 'team-lineup') {
+                // Terrain tactique vert émeraude avec composition de l'équipe par période
+                const pitchGrad = ctx.createLinearGradient(ax, ay, ax, ay + ah);
+                pitchGrad.addColorStop(0, '#004D28');
+                pitchGrad.addColorStop(1, '#00733B');
+                ctx.fillStyle = pitchGrad;
+                ctx.fillRect(ax, ay, aw, ah);
+
+                // Lignes du terrain
+                ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(ax + 24, ay + 24, aw - 48, ah - 48);
+                ctx.beginPath();
+                ctx.moveTo(ax + 24, ay + ah / 2);
+                ctx.lineTo(ax + aw - 24, ay + ah / 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(ax + aw / 2, ay + ah / 2, 54, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Affichage des lignes de joueurs (Gardien -> Défense -> Milieu -> Attaque)
+                const lines = exhibit.formation || ["Gardien", "Défense", "Milieu", "Attaque"];
+                const yPositions = [ay + ah - 85, ay + ah - 205, ay + ah - 335, ay + ah - 465];
+
+                lines.forEach((lineStr, idx) => {
+                    const yPos = yPositions[idx] || (ay + 120);
+                    // Pastilles rouges des joueurs
+                    const count = Math.min(4, lineStr.split('•').length);
+                    for (let c = 0; c < count; c++) {
+                        const px = ax + (aw / (count + 1)) * (c + 1);
+                        ctx.fillStyle = '#C1272D';
+                        ctx.beginPath();
+                        ctx.arc(px, yPos - 26, 13, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#F5EFE6';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    }
+                    // Noms de la ligne
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = 'bold 16px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(lineStr, ax + aw / 2, yPos + 6);
+                });
+
+            } else if (style === 'stadium-arch') {
+                // Illustration architecturale d'un grand stade marocain illuminé la nuit
+                const skyGrad = ctx.createLinearGradient(ax, ay, ax, ay + ah);
+                skyGrad.addColorStop(0, '#121824');
+                skyGrad.addColorStop(0.65, '#2A1D24');
+                skyGrad.addColorStop(1, '#004D28');
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(ax, ay, aw, ah);
+
+                // Faisceaux de projecteurs
+                ctx.fillStyle = 'rgba(255, 245, 210, 0.14)';
+                ctx.beginPath();
+                ctx.moveTo(ax + 50, ay + 140);
+                ctx.lineTo(ax + 240, ay + 470);
+                ctx.lineTo(ax + 120, ay + 470);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(ax + aw - 50, ay + 140);
+                ctx.lineTo(ax + aw - 240, ay + 470);
+                ctx.lineTo(ax + aw - 120, ay + 470);
+                ctx.closePath();
+                ctx.fill();
+
+                // Structure monumentale du stade en arches
+                ctx.fillStyle = '#EFE7DA';
+                ctx.beginPath();
+                ctx.ellipse(ax + aw / 2, ay + 385, 175, 78, 0, Math.PI, 0, false);
+                ctx.lineTo(ax + aw / 2 + 165, ay + 465);
+                ctx.lineTo(ax + aw / 2 - 165, ay + 465);
+                ctx.closePath();
+                ctx.fill();
+
+                // Anneau lumineux rouge & vert du stade
+                ctx.strokeStyle = '#C1272D';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.ellipse(ax + aw / 2, ay + 390, 170, 62, 0, Math.PI, 0, false);
+                ctx.stroke();
+
+                // Pelouse illuminée au premier plan
+                ctx.fillStyle = '#007A3D';
+                ctx.fillRect(ax, ay + 465, aw, ah - 465);
+
+            } else {
+                // Scène de moment inoubliable / Slogan / Archive sépia
+                const isSepia = style === 'sepia-archive';
+                const mGrad = ctx.createLinearGradient(ax, ay, ax + aw, ay + ah);
+                if (isSepia) {
+                    mGrad.addColorStop(0, '#7A4B2E');
+                    mGrad.addColorStop(1, '#3B2214');
+                } else {
+                    mGrad.addColorStop(0, '#C1272D');
+                    mGrad.addColorStop(0.5, '#8A151B');
+                    mGrad.addColorStop(1, '#006233');
+                }
+                ctx.fillStyle = mGrad;
+                ctx.fillRect(ax, ay, aw, ah);
+
+                // Rayons solaires / gloire
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
+                ctx.lineWidth = 3;
+                for (let r = 0; r < 12; r++) {
+                    const ang = (r * Math.PI) / 6;
+                    ctx.beginPath();
+                    ctx.moveTo(ax + aw / 2, ay + 250);
+                    ctx.lineTo(ax + aw / 2 + Math.cos(ang) * 260, ay + 250 + Math.sin(ang) * 260);
+                    ctx.stroke();
+                }
+
+                // Étoile marocaine centrale
+                ctx.save();
+                ctx.translate(ax + aw / 2, ay + 245);
+                ctx.strokeStyle = '#D4AF37';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    const a1 = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+                    const px = Math.cos(a1) * 86;
+                    const py = Math.sin(a1) * 86;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Bandeau badge en bas de l'illustration
+            ctx.fillStyle = 'rgba(18, 16, 14, 0.85)';
+            ctx.fillRect(ax, ay + ah - 68, aw, 68);
+            ctx.fillStyle = '#D4AF37';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(exhibit.badgeText || exhibit.year, ax + aw / 2, ay + ah - 26);
+
+            ctx.restore();
+
+            // Colonne texte éditorial à droite (x: 490..975)
+            const tx = 490;
+            const mw = 485;
+            ctx.textAlign = 'left';
+
+            ctx.fillStyle = '#C1272D';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText(`${exhibit.category.toUpperCase()}  •  ${exhibit.year}`, tx, 95);
+
+            ctx.fillStyle = '#1C1917';
+            ctx.font = 'bold 34px Georgia, serif';
+            wrapCanvasText(ctx, exhibit.title, tx, 145, mw, 40, 2);
+
+            ctx.fillStyle = '#006233';
+            ctx.font = 'italic 21px Georgia, serif';
+            wrapCanvasText(ctx, exhibit.subtitle, tx, 235, mw, 28, 2);
+
+            ctx.fillStyle = '#C5A059';
+            ctx.fillRect(tx, 295, 130, 3);
+
+            ctx.fillStyle = '#2E2B27';
+            ctx.font = '19px sans-serif';
+            wrapCanvasText(ctx, exhibit.description, tx, 336, mw, 29, 7);
+
+            // Encart chiffres / protagonistes
+            ctx.fillStyle = 'rgba(197, 160, 89, 0.18)';
+            ctx.fillRect(tx, 560, mw, 108);
+            ctx.fillStyle = '#1C1917';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.fillText('PROTAGONISTES & REPÈRES :', tx + 16, 592);
+            ctx.fillStyle = '#3F3B36';
+            ctx.font = '18px Georgia, serif';
+            wrapCanvasText(ctx, exhibit.figures.join('  •  '), tx + 16, 624, mw - 32, 25, 2);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 4;
+            return {
+                texture: tex,
+                dataUrl: canvas.toDataURL('image/jpeg', 0.88)
+            };
+        }
+
+        function createAnimatedSloganBannerTexture(sloganText, subText, phase = 0) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 220;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 1024, 0);
+            grad.addColorStop(0, '#8F161C');
+            grad.addColorStop(0.5, '#1C1917');
+            grad.addColorStop(1, '#004D28');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1024, 220);
+
+            ctx.strokeStyle = '#D4AF37';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(10, 10, 1004, 200);
+
+            ctx.fillStyle = '#F5EFE6';
+            ctx.font = 'bold 54px Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(sloganText, 512, 108);
+
+            ctx.fillStyle = '#D4AF37';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.fillText(subText, 512, 166);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            return tex;
+        }
+
+        function createAnimatedScoreboardTexture(matchTitle, scoreLine, detailLine) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#101412';
+            ctx.fillRect(0, 0, 1024, 512);
+
+            // Grille LED subtile
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(18, 18, 988, 476);
+
+            ctx.fillStyle = '#C5A059';
+            ctx.font = 'bold 26px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(matchTitle, 512, 95);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 88px Georgia, serif';
+            ctx.fillText(scoreLine, 512, 255);
+
+            ctx.fillStyle = '#22C55E';
+            ctx.font = 'bold 30px sans-serif';
+            ctx.fillText(detailLine, 512, 365);
+
+            ctx.fillStyle = '#EF4444';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.fillText('★  DIMA MAGHRIB  •  MOMENT HISTORIQUE  ★', 512, 445);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            return tex;
+        }
+
+        /**
+         * ============================================================================
+         * 5. CONSTRUCTION DE L'ARCHITECTURE MULTI-COULOIRS & DES ŒUVRES
+         * ============================================================================
+         */
+        function initThreeScene() {
+            const container = document.getElementById('canvas-container');
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x161310);
+            scene.fog = new THREE.FogExp2(0x161310, 0.0085);
+
+            camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 220);
+            camera.position.copy(player.position);
+            camera.rotation.order = 'YXZ';
+
+            renderer = new THREE.WebGLRenderer({ antialias: false });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            container.appendChild(renderer.domElement);
+
+            raycaster = new THREE.Raycaster();
+
+            const hemiLight = new THREE.HemisphereLight(0xfff5e4, 0x3d332a, 0.78);
+            scene.add(hemiLight);
+
+            buildMultiCorridorArchitecture();
+            buildExhibitsAndVitrines();
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function buildMultiCorridorArchitecture() {
+            const floorTex = createZelligeFloorTexture();
+            const wallTex = createPlasterWallTexture();
+
+            const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.32, metalness: 0.08 });
+            const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.75 });
+            const brassMat = new THREE.MeshStandardMaterial({ color: 0xC5A059, roughness: 0.25, metalness: 0.85 });
+            const emeraldMat = new THREE.MeshStandardMaterial({ color: 0x006233, roughness: 0.6 });
+            const crimsonMat = new THREE.MeshStandardMaterial({ color: 0xC1272D, roughness: 0.6 });
+            const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x261E18, roughness: 0.5 });
+            const ceilingMat = new THREE.MeshStandardMaterial({ color: 0xEFE5D6, roughness: 0.85 });
+
+            // Sol continu sur toute l'étendue des 7 espaces (de z = +14 à z = -250)
+            const totalDepth = 268;
+            const zMid = -118;
+            const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(24, totalDepth), floorMat);
+            floorMesh.rotation.x = -Math.PI / 2;
+            floorMesh.position.set(0, 0, zMid);
+            scene.add(floorMesh);
+
+            // Tapis d'honneur central vert bordé de rouge et laiton
+            const carpet = new THREE.Mesh(new THREE.PlaneGeometry(3.0, totalDepth - 10), emeraldMat);
+            carpet.rotation.x = -Math.PI / 2;
+            carpet.position.set(0, 0.01, zMid);
+            scene.add(carpet);
+
+            const borderL = new THREE.Mesh(new THREE.PlaneGeometry(0.18, totalDepth - 10), crimsonMat);
+            borderL.rotation.x = -Math.PI / 2;
+            borderL.position.set(-1.58, 0.012, zMid);
+            scene.add(borderL);
+
+            const borderR = new THREE.Mesh(new THREE.PlaneGeometry(0.18, totalDepth - 10), crimsonMat);
+            borderR.rotation.x = -Math.PI / 2;
+            borderR.position.set(1.58, 0.012, zMid);
+            scene.add(borderR);
+
+            // Mur d'entrée (z = +11) et Mur de fond (z = -246)
+            const entryWall = new THREE.Mesh(new THREE.BoxGeometry(18, ROOM_HEIGHT, 0.8), wallMat);
+            entryWall.position.set(0, ROOM_HEIGHT / 2, 11);
+            scene.add(entryWall);
+
+            const endWall = new THREE.Mesh(new THREE.BoxGeometry(18, ROOM_HEIGHT, 0.8), wallMat);
+            endWall.position.set(0, ROOM_HEIGHT / 2, -246);
+            scene.add(endWall);
+
+            // Banderole monumentale « DIMA MAGHRIB » au fond de la 7e rotonde
+            const endSloganTex = createAnimatedSloganBannerTexture('★ DIMA MAGHRIB ★', '1913 – 2030 • FIERTÉ ÉTERNELLE DES LIONS DE L\'ATLAS');
+            const endSloganMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(11, 2.4),
+                new THREE.MeshBasicMaterial({ map: endSloganTex })
+            );
+            endSloganMesh.position.set(0, 4.2, -245.5);
+            scene.add(endSloganMesh);
+
+            // Construction de chaque espace (Galeries larges & Couloirs longs) + tunnels de liaison
+            MUSEUM_SPACES.forEach((space, idx) => {
+                const zc = space.zCenter;
+                const halfW = space.width / 2;
+                const halfL = space.length / 2;
+
+                // Murs gauche & droit de l'espace
+                const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, ROOM_HEIGHT, space.length), wallMat);
+                leftWall.position.set(-halfW, ROOM_HEIGHT / 2, zc);
+                scene.add(leftWall);
+
+                const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, ROOM_HEIGHT, space.length), wallMat);
+                rightWall.position.set(halfW, ROOM_HEIGHT / 2, zc);
+                scene.add(rightWall);
+
+                // Plafond & verrière lumineuse
+                const ceiling = new THREE.Mesh(new THREE.BoxGeometry(space.width, 0.5, space.length), ceilingMat);
+                ceiling.position.set(0, ROOM_HEIGHT + 0.25, zc);
+                scene.add(ceiling);
+
+                const skylight = new THREE.Mesh(
+                    new THREE.PlaneGeometry(space.width * 0.42, space.length * 0.65),
+                    new THREE.MeshBasicMaterial({ color: 0xFFF9EE })
+                );
+                skylight.rotation.x = Math.PI / 2;
+                skylight.position.set(0, ROOM_HEIGHT - 0.02, zc);
+                scene.add(skylight);
+
+                // Lumière principale de la salle
+                const light = new THREE.PointLight(0xFFF1D6, 0.9, 34, 1.3);
+                light.position.set(0, ROOM_HEIGHT - 0.8, zc);
+                scene.add(light);
+
+                // Banderole lumineuse suspendue affichant le slogan & le titre de la galerie
+                const bannerTex = createAnimatedSloganBannerTexture(space.slogan, `${space.code} • ${space.title}`);
+                const bannerMesh = new THREE.Mesh(
+                    new THREE.PlaneGeometry(Math.min(10.5, space.width - 2.5), 2.1),
+                    new THREE.MeshBasicMaterial({ map: bannerTex, side: THREE.DoubleSide })
+                );
+                bannerMesh.position.set(0, 5.75, zc + halfL - 0.6);
+                scene.add(bannerMesh);
+                animatedBanners.push(bannerMesh);
+
+                // Colonnades marocaines avec chapiteaux dorés le long des murs
+                const stepZ = space.length > 32 ? 12 : 8;
+                for (let dz = -halfL + 3; dz <= halfL - 3; dz += stepZ) {
+                    [-halfW + 0.55, halfW - 0.55].forEach(px => {
+                        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, ROOM_HEIGHT, 16), wallMat);
+                        col.position.set(px, ROOM_HEIGHT / 2, zc + dz);
+                        scene.add(col);
+
+                        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.26, 0.68), brassMat);
+                        cap.position.set(px, ROOM_HEIGHT - 0.2, zc + dz);
+                        scene.add(cap);
+                    });
+                }
+
+                // Tunnel / Couloir de liaison vers l'espace suivant
+                if (idx < MUSEUM_SPACES.length - 1) {
+                    const nextSpace = MUSEUM_SPACES[idx + 1];
+                    const zStartLink = zc - halfL;
+                    const zEndLink = nextSpace.zCenter + nextSpace.length / 2;
+                    const linkLen = Math.abs(zStartLink - zEndLink);
+                    const zMidLink = (zStartLink + zEndLink) / 2;
+                    const linkW = 8.4;
+
+                    const linkL = new THREE.Mesh(new THREE.BoxGeometry(0.8, ROOM_HEIGHT, linkLen), wallMat);
+                    linkL.position.set(-linkW / 2, ROOM_HEIGHT / 2, zMidLink);
+                    scene.add(linkL);
+
+                    const linkR = new THREE.Mesh(new THREE.BoxGeometry(0.8, ROOM_HEIGHT, linkLen), wallMat);
+                    linkR.position.set(linkW / 2, ROOM_HEIGHT / 2, zMidLink);
+                    scene.add(linkR);
+
+                    const linkCeil = new THREE.Mesh(new THREE.BoxGeometry(linkW, 0.5, linkLen), darkWoodMat);
+                    linkCeil.position.set(0, ROOM_HEIGHT + 0.25, zMidLink);
+                    scene.add(linkCeil);
+
+                    // Cloisons de jonction aux extrémités du couloir
+                    [
+                        { z: zStartLink, w: space.width },
+                        { z: zEndLink, w: nextSpace.width }
+                    ].forEach(j => {
+                        const wingW = (j.w - linkW) / 2;
+                        if (wingW > 0.1) {
+                            [-1, 1].forEach(side => {
+                                const wing = new THREE.Mesh(new THREE.BoxGeometry(wingW, ROOM_HEIGHT, 0.8), wallMat);
+                                wing.position.set(side * (linkW / 2 + wingW / 2), ROOM_HEIGHT / 2, j.z);
+                                scene.add(wing);
+                            });
+                        }
+                    });
+
+                    // Écran panoramique de score historique animé dans chaque couloir de liaison
+                    const scoreboards = [
+                        { title: "COUPE DU MONDE 1970 • LEÓN", score: "MAROC  1 – 2  RFA", detail: "Houmane Jarir (21') ouvre le score !" },
+                        { title: "FINALE CAN 1976 • ADDIS-ABEBA", score: "MAROC  1 – 1  GUINÉE", detail: "But libérateur de Baba (86') • Champions !" },
+                        { title: "COUPE DU MONDE 1986 • MONTERREY", score: "MAROC  3 – 1  PORTUGAL", detail: "Khairi (19', 26') & Krimau (62') • 1er du Groupe F" },
+                        { title: "COUPE DU MONDE 2022 • DOHA", score: "MAROC  0 – 0 (3-0)  ESPAGNE", detail: "Bounou impérial • Panenka d'Achraf Hakimi" },
+                        { title: "QUART DE FINALE 2022 • AL-THUMAMA", score: "MAROC  1 – 0  PORTUGAL", detail: "Envol d'En-Nesyri à 2,78m • Demi-finale !" },
+                        { title: "MATCH DE GALA 2023 • TANGER", score: "MAROC  2 – 1  BRÉSIL", detail: "Boufal & Sabiri enflamment Ibn Batouta !" }
+                    ];
+                    const sb = scoreboards[idx % scoreboards.length];
+                    const sbTex = createAnimatedScoreboardTexture(sb.title, sb.score, sb.detail);
+                    const sbMat = new THREE.MeshBasicMaterial({ map: sbTex });
+                    const sbMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.1), sbMat);
+                    sbMesh.position.set(idx % 2 === 0 ? -linkW / 2 + 0.45 : linkW / 2 - 0.45, 2.8, zMidLink);
+                    sbMesh.rotation.y = idx % 2 === 0 ? Math.PI / 2 : -Math.PI / 2;
+                    scene.add(sbMesh);
+                    animatedScoreboards.push(sbMesh);
+                }
+            });
+        }
+
+        function buildExhibitsAndVitrines() {
+            const frameMat = new THREE.MeshStandardMaterial({ color: 0xC5A059, roughness: 0.25, metalness: 0.85 });
+            const pedestalMat = new THREE.MeshStandardMaterial({ color: 0xEAE0D0, roughness: 0.45 });
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xFFFFFF,
+                transparent: true,
+                opacity: 0.22,
+                roughness: 0.1
+            });
+
+            EXHIBITS_DATA.forEach((exhibit, index) => {
+                const space = MUSEUM_SPACES[exhibit.roomId];
+                const zPos = space.zCenter + exhibit.zOffset;
+
+                // Génération du visuel haute résolution + stockage DataURL pour la modale
+                const visual = generateExhibitVisual(exhibit);
+                exhibit.previewDataUrl = visual.dataUrl;
+
+                if (exhibit.type === 'painting') {
+                    const artGeo = new THREE.PlaneGeometry(5.1, 3.6);
+                    const artMat = new THREE.MeshStandardMaterial({ map: visual.texture, roughness: 0.38 });
+                    exhibitMaterials[exhibit.id] = artMat;
+
+                    const artMesh = new THREE.Mesh(artGeo, artMat);
+                    const frameMesh = new THREE.Mesh(new THREE.BoxGeometry(5.42, 3.92, 0.18), frameMat);
+
+                    const group = new THREE.Group();
+                    artMesh.position.z = 0.1;
+                    group.add(frameMesh, artMesh);
+
+                    const xWall = exhibit.wall === 'left' ? -space.width / 2 + 0.48 : space.width / 2 - 0.48;
+                    group.position.set(xWall, 2.75, zPos);
+                    group.rotation.y = exhibit.wall === 'left' ? Math.PI / 2 : -Math.PI / 2;
+                    scene.add(group);
+
+                    // Cordon muséal au sol
+                    const barrierGroup = new THREE.Group();
+                    [-2.1, 2.1].forEach(bz => {
+                        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.85, 12), frameMat);
+                        post.position.set(0, 0.425, bz);
+                        barrierGroup.add(post);
+                    });
+                    const rope = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.025, 0.025, 4.2, 8),
+                        new THREE.MeshStandardMaterial({ color: 0x9E1B22, roughness: 0.6 })
+                    );
+                    rope.rotation.x = Math.PI / 2;
+                    rope.position.set(0, 0.75, 0);
+                    barrierGroup.add(rope);
+                    barrierGroup.position.set(exhibit.wall === 'left' ? xWall + 1.05 : xWall - 1.05, 0, zPos);
+                    scene.add(barrierGroup);
+
+                    artMesh.userData = { exhibitIndex: index, exhibit };
+                    frameMesh.userData = { exhibitIndex: index, exhibit };
+                    interactiveMeshes.push(artMesh, frameMesh);
+
+                    exhibit.viewPos = new THREE.Vector3(
+                        exhibit.wall === 'left' ? xWall + 4.6 : xWall - 4.6,
+                        1.75,
+                        zPos
+                    );
+                    exhibit.viewYaw = exhibit.wall === 'left' ? Math.PI / 2 : -Math.PI / 2;
+                    exhibit.viewPitch = 0.06;
+
+                } else if (exhibit.type === 'vitrine') {
+                    const vitrineGroup = new THREE.Group();
+                    vitrineGroup.position.set(exhibit.x || 0, 0, zPos);
+
+                    const base = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.15, 1.75), pedestalMat);
+                    base.position.y = 0.575;
+                    vitrineGroup.add(base);
+
+                    const trim = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.1, 1.86), frameMat);
+                    trim.position.y = 1.18;
+                    vitrineGroup.add(trim);
+
+                    const glassBox = new THREE.Mesh(new THREE.BoxGeometry(1.48, 1.6, 1.48), glassMat);
+                    glassBox.position.y = 2.0;
+                    vitrineGroup.add(glassBox);
+
+                    const artifactObj = createStylizedArtifact(exhibit.artifact);
+                    artifactObj.position.y = 1.92;
+                    vitrineGroup.add(artifactObj);
+                    animatedArtifacts.push(artifactObj);
+
+                    scene.add(vitrineGroup);
+
+                    [base, glassBox].forEach(m => {
+                        m.userData = { exhibitIndex: index, exhibit };
+                        interactiveMeshes.push(m);
+                    });
+
+                    exhibit.viewPos = new THREE.Vector3(0, 1.75, zPos + 3.6);
+                    exhibit.viewYaw = 0;
+                    exhibit.viewPitch = -0.04;
+                }
+            });
+        }
+
+        function createStylizedArtifact(type) {
+            const group = new THREE.Group();
+            const goldMat = new THREE.MeshStandardMaterial({ color: 0xD4AF37, roughness: 0.2, metalness: 0.92 });
+            const emeraldMat = new THREE.MeshStandardMaterial({ color: 0x006233, roughness: 0.28, metalness: 0.45 });
+            const crimsonMat = new THREE.MeshStandardMaterial({ color: 0xC1272D, roughness: 0.28, metalness: 0.4 });
+
+            if (type === 'golden-crest') {
+                const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.36, 1), goldMat);
+                const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.025, 12, 36), crimsonMat);
+                const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.025, 12, 36), emeraldMat);
+                r1.rotation.x = Math.PI / 3;
+                r2.rotation.y = Math.PI / 3;
+                group.add(ball, r1, r2);
+            } else if (type === 'can-trophy') {
+                const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.25, 0.25, 20), goldMat);
+                foot.position.y = -0.35;
+                const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 0.35, 16), goldMat);
+                stem.position.y = -0.08;
+                const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.14, 0.42, 24), goldMat);
+                cup.position.y = 0.26;
+                const globe = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 20), emeraldMat);
+                globe.position.y = 0.48;
+                group.add(foot, stem, cup, globe);
+            } else if (type === 'qatar-monument') {
+                const spire = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.78, 6), goldMat);
+                spire.position.y = -0.05;
+                const orb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 24), emeraldMat);
+                orb.position.y = 0.42;
+                const halo = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.022, 12, 36), crimsonMat);
+                halo.position.y = 0.42;
+                halo.rotation.x = Math.PI / 2.4;
+                group.add(spire, orb, halo);
+            } else {
+                const center = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), goldMat);
+                const sat1 = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), emeraldMat);
+                sat1.position.set(0.4, 0.16, 0);
+                const sat2 = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), crimsonMat);
+                sat2.position.set(-0.4, -0.16, 0);
+                const sat3 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 16), goldMat);
+                sat3.position.set(0, 0.38, 0.2);
+                group.add(center, sat1, sat2, sat3);
+            }
+            return group;
+        }
+
+        /**
+         * ============================================================================
+         * 6. NAVIGATION, COLLISIONS & TÉLÉPORTATION FLUIDE
+         * ============================================================================
+         */
+        function updateNavigation(delta) {
+            if (player.targetPos) {
+                player.position.lerp(player.targetPos, Math.min(1, delta * 4.5));
+                if (player.targetYaw !== null) player.yaw += (player.targetYaw - player.yaw) * Math.min(1, delta * 5);
+                if (player.targetPitch !== null) player.pitch += (player.targetPitch - player.pitch) * Math.min(1, delta * 5);
+
+                if (player.position.distanceTo(player.targetPos) < 0.08) {
+                    player.position.copy(player.targetPos);
+                    player.targetPos = null;
+                    player.targetYaw = null;
+                    player.targetPitch = null;
+                }
+            } else if (!isModalOpen) {
+                const speed = 8.2;
+                const forwardVec = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+                const rightVec = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
+
+                const moveDir = new THREE.Vector3();
+                if (keys.forward) moveDir.add(forwardVec);
+                if (keys.backward) moveDir.sub(forwardVec);
+                if (keys.right) moveDir.add(rightVec);
+                if (keys.left) moveDir.sub(rightVec);
+
+                if (moveDir.lengthSq() > 0) {
+                    moveDir.normalize().multiplyScalar(speed * delta);
+                    const nextPos = player.position.clone().add(moveDir);
+
+                    nextPos.z = Math.max(-243.5, Math.min(9.2, nextPos.z));
+
+                    // Déterminer la largeur autorisée selon la salle ou le tunnel courant
+                    let maxHalfX = 3.4;
+                    for (const sp of MUSEUM_SPACES) {
+                        if (nextPos.z <= sp.zCenter + sp.length / 2 - 0.4 && nextPos.z >= sp.zCenter - sp.length / 2 + 0.4) {
+                            maxHalfX = sp.width / 2 - 1.3;
+                            break;
+                        }
+                    }
+                    nextPos.x = Math.max(-maxHalfX, Math.min(maxHalfX, nextPos.x));
+
+                    // Collision douce autour des vitrines centrales
+                    let blocked = false;
+                    for (const ex of EXHIBITS_DATA) {
+                        if (ex.type === 'vitrine') {
+                            const vz = MUSEUM_SPACES[ex.roomId].zCenter + ex.zOffset;
+                            if (Math.hypot(nextPos.x - (ex.x || 0), nextPos.z - vz) < 1.55) {
+                                blocked = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!blocked) {
+                        player.position.copy(nextPos);
+                    }
+                }
+            }
+
+            camera.position.copy(player.position);
+            camera.rotation.y = player.yaw;
+            camera.rotation.x = player.pitch;
+
+            detectCurrentRoom();
+        }
+
+        function detectCurrentRoom() {
+            let closestIdx = 0;
+            let minDist = Infinity;
+            MUSEUM_SPACES.forEach((sp, idx) => {
+                const d = Math.abs(player.position.z - sp.zCenter);
+                if (d < minDist) {
+                    minDist = d;
+                    closestIdx = idx;
+                }
+            });
+
+            if (closestIdx !== currentRoomIndex) {
+                currentRoomIndex = closestIdx;
+                updateRoomHUD();
+                loadMatchDatabase();
+            }
+        }
+
+        function teleportToRoom(roomIdx) {
+            const sp = MUSEUM_SPACES[roomIdx];
+            if (!sp) return;
+            player.targetPos = new THREE.Vector3(0, 1.75, sp.zCenter + sp.length / 2 - 2.2);
+            player.targetYaw = 0;
+            player.targetPitch = 0;
+            currentRoomIndex = roomIdx;
+            updateRoomHUD();
+            soundEngine.playClickChime();
+        }
+
+        function teleportToExhibit(exhibitIdx) {
+            const ex = EXHIBITS_DATA[exhibitIdx];
+            if (!ex) return;
+            player.targetPos = ex.viewPos.clone();
+            player.targetYaw = ex.viewYaw;
+            player.targetPitch = ex.viewPitch;
+            currentExhibitIndex = exhibitIdx;
+            updateGuidedBar();
+            soundEngine.playClickChime();
+        }
+
+        /**
+         * ============================================================================
+         * 7. INTERFACE UTILISATEUR, FICHES & IMPORT DE PHOTOS LOCALES
+         * ============================================================================
+         */
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;");
+        }
+
+        function parseMatchScore(score) {
+            const numbers = String(score || "").match(/\d+/g);
+            if (!numbers || numbers.length < 2) return null;
+            return { for: Number(numbers[0]), against: Number(numbers[1]) };
+        }
+
+        function deriveOpponentRecord(matches) {
+            const record = { joues: matches.length, victoires_maroc: 0, nuls: 0, defaites_maroc: 0, buts_pour: 0, buts_contre: 0 };
+            matches.forEach(match => {
+                const score = parseMatchScore(match.score);
+                if (!score) return;
+                record.buts_pour += score.for;
+                record.buts_contre += score.against;
+                if (score.for > score.against) record.victoires_maroc++;
+                else if (score.for === score.against) record.nuls++;
+                else record.defaites_maroc++;
+            });
+            record.difference = record.buts_pour - record.buts_contre;
+            return record;
+        }
+
+        function renderOpponentLetterFilter() {
+            const container = document.getElementById("opponent-letter-filter");
+            if (!matchDatabase) return;
+            const letters = ["Tous", ...[...new Set(matchDatabase.adversaires_indexes.map(item => item.lettre))].sort((a, b) => a.localeCompare(b, "fr"))];
+            container.innerHTML = letters.map(letter => `
+                <button data-letter="${escapeHtml(letter)}" class="px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors ${letter === opponentLetter ? "bg-atlas-ink text-atlas-sand border-atlas-ink" : "bg-white text-stone-600 border-atlas-brass/30 hover:bg-atlas-sand"}">${escapeHtml(letter)}</button>
+            `).join("");
+            container.querySelectorAll("[data-letter]").forEach(button => {
+                button.addEventListener("click", () => {
+                    opponentLetter = button.dataset.letter;
+                    renderOpponentLetterFilter();
+                    renderOpponentList();
+                });
+            });
+        }
+
+        function renderOpponentList() {
+            if (!matchDatabase) return;
+            const search = document.getElementById("opponent-search").value.trim().toLocaleLowerCase("fr");
+            const opponents = matchDatabase.adversaires_indexes.filter(item =>
+                (opponentLetter === "Tous" || item.lettre === opponentLetter) &&
+                (!search || item.nom.toLocaleLowerCase("fr").includes(search))
+            );
+            const list = document.getElementById("opponent-list");
+            list.innerHTML = opponents.length ? opponents.map(item => {
+                const detail = matchDatabase.confrontations_detaillees[item.nom];
+                const count = detail ? detail.matchs.length : null;
+                return `
+                    <button data-opponent="${escapeHtml(item.nom)}" class="w-full text-left px-3 py-2.5 rounded-xl border transition-all ${item.nom === selectedOpponent ? "bg-atlas-emerald text-white border-atlas-emerald shadow-sm" : "bg-transparent text-stone-700 border-transparent hover:bg-white hover:border-atlas-brass/30"}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-bold">${escapeHtml(item.nom)}</span>
+                            ${count !== null ? `<span class="text-[10px] opacity-75">${count} match${count > 1 ? "s" : ""}</span>` : ""}
+                        </div>
+                    </button>
+                `;
+            }).join("") : `<div class="px-3 py-5 text-center text-xs text-stone-500">Aucun adversaire trouvé.</div>`;
+
+            list.querySelectorAll("[data-opponent]").forEach(button => {
+                button.addEventListener("click", () => {
+                    selectedOpponent = button.dataset.opponent;
+                    renderOpponentList();
+                    renderOpponentDetails();
+                });
+            });
+        }
+
+        function renderOpponentDetails() {
+            const detail = matchDatabase?.confrontations_detaillees?.[selectedOpponent];
+            const detailsContainer = document.getElementById("opponent-details");
+            const loadingContainer = document.getElementById("opponent-loading");
+            loadingContainer.classList.add("hidden");
+            detailsContainer.classList.remove("hidden");
+            document.getElementById("opponent-name").textContent = selectedOpponent;
+
+            if (!detail) {
+                document.getElementById("opponent-match-count").textContent = "Données détaillées indisponibles";
+                document.getElementById("opponent-stats").innerHTML = "";
+                document.getElementById("opponent-matches").innerHTML = `<div class="rounded-xl border border-atlas-brass/25 bg-white/70 p-4 text-xs text-stone-500">Cet adversaire figure dans l'index, mais aucune liste détaillée n'est encore disponible.</div>`;
+                return;
+            }
+
+            const record = detail.bilan_global || deriveOpponentRecord(detail.matchs || []);
+            document.getElementById("opponent-match-count").textContent = `${record.joues ?? detail.matchs.length} confrontation${(record.joues ?? detail.matchs.length) > 1 ? "s" : ""}`;
+            document.getElementById("opponent-stats").innerHTML = [
+                ["Victoires Maroc", record.victoires_maroc ?? 0, "text-atlas-emerald"],
+                ["Nuls", record.nuls ?? 0, "text-atlas-ochre"],
+                ["Défaites Maroc", record.defaites_maroc ?? 0, "text-atlas-crimson"],
+                ["Buts", `${record.buts_pour ?? "?"} – ${record.buts_contre ?? "?"}`, "text-atlas-ink"]
+            ].map(([label, value, color]) => `
+                <div class="rounded-2xl border border-atlas-brass/25 bg-white/85 p-3">
+                    <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-stone-500">${escapeHtml(label)}</div>
+                    <div class="mt-1 font-serif text-lg sm:text-xl font-bold ${color}">${escapeHtml(value)}</div>
+                </div>
+            `).join("");
+
+            const matches = [...(detail.matchs || [])].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+            document.getElementById("opponent-matches").innerHTML = matches.length ? matches.map(match => {
+                const score = parseMatchScore(match.score);
+                let resultClass = "bg-stone-100 text-stone-700";
+                let resultLabel = "Match";
+                if (score) {
+                    if (score.for > score.against) { resultClass = "bg-atlas-emerald/10 text-atlas-emerald"; resultLabel = "Victoire"; }
+                    else if (score.for < score.against) { resultClass = "bg-atlas-crimson/10 text-atlas-crimson"; resultLabel = "Défaite"; }
+                    else { resultClass = "bg-atlas-ochre/10 text-atlas-ochre"; resultLabel = "Nul"; }
+                }
+                const year = match.date ? String(match.date).slice(0, 10) : "Date inconnue";
+                const buteurs = Array.isArray(match.buteurs) && match.buteurs.length
+                    ? `<div class="mt-1 text-[10px] text-stone-500">Buteurs : ${match.buteurs.map(escapeHtml).join(", ")}</div>`
+                    : "";
+                return `
+                    <article class="rounded-2xl border border-atlas-brass/25 bg-white/85 p-3 sm:p-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-atlas-ink">${escapeHtml(year)}</div>
+                                <div class="mt-0.5 text-[11px] text-stone-500">${escapeHtml(match.lieu || "Lieu non renseigné")}</div>
+                                <div class="mt-1 text-xs sm:text-sm font-semibold text-stone-700">${escapeHtml(match.competition || "Compétition non renseignée")}</div>
+                                ${buteurs}
+                            </div>
+                            <div class="shrink-0 text-right">
+                                <span class="inline-block rounded-full px-2 py-0.5 text-[9px] font-bold ${resultClass}">${resultLabel}</span>
+                                <div class="mt-1 font-serif text-base sm:text-lg font-bold text-atlas-ink">${escapeHtml(match.score || "Score inconnu")}</div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("") : `<div class="rounded-xl border border-atlas-brass/25 bg-white/70 p-4 text-xs text-stone-500">Aucun match détaillé disponible pour cet adversaire.</div>`;
+        }
+
+        async function loadMatchDatabase() {
+            if (matchDatabase || matchDatabaseLoading) return;
+            const loading = document.getElementById("opponent-loading");
+            matchDatabaseLoading = true;
+            try {
+                const response = await fetch("./match_adversaire.json", { cache: "no-store" });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                matchDatabase = await response.json();
+                renderOpponentLetterFilter();
+                renderOpponentList();
+                renderOpponentDetails();
+            } catch (error) {
+                loading.className = "rounded-2xl border border-atlas-crimson/30 bg-atlas-crimson/5 p-5 text-sm text-atlas-crimson";
+                loading.textContent = "Impossible de charger match_adversaire.json. Ouvrez le musée via un serveur local (HTTP), pas directement en double-cliquant sur le fichier.";
+                console.error("Chargement des données adversaires :", error);
+            } finally {
+                matchDatabaseLoading = false;
+            }
+        }
+
+        function initUI() {
+            const pillsContainer = document.getElementById('room-pills');
+            const mapGrid = document.getElementById('map-rooms-grid');
+
+            MUSEUM_SPACES.forEach((sp, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'room-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer';
+                btn.textContent = `${idx + 1}. ${sp.shortName}`;
+                btn.addEventListener('click', () => teleportToRoom(idx));
+                pillsContainer.appendChild(btn);
+
+                const card = document.createElement('div');
+                card.className = 'bg-white/85 hover:bg-white rounded-2xl p-4 border border-atlas-brass/40 shadow-sm hover:shadow-md transition-all flex flex-col justify-between cursor-pointer';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-atlas-ochre mb-1">
+                            <span>${sp.code}</span>
+                            <span>${sp.years}</span>
+                        </div>
+                        <h4 class="font-serif text-base font-bold text-atlas-ink mb-1.5">${sp.title}</h4>
+                        <p class="text-xs text-stone-600 leading-relaxed mb-3">${sp.summary}</p>
+                    </div>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-bold text-atlas-emerald">
+                        <span>Explorer cet espace →</span>
+                    </div>
+                `;
+                card.addEventListener('click', () => {
+                    teleportToRoom(idx);
+                    document.getElementById('map-modal').classList.add('hidden');
+                });
+                mapGrid.appendChild(card);
+            });
+
+            updateRoomHUD();
+            loadMatchDatabase();
+
+            // Accueil : Entrée libre (démarre aussi l'ambiance sonore de stade)
+            document.getElementById('btn-enter-museum').addEventListener('click', () => {
+                const overlay = document.getElementById('welcome-overlay');
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => overlay.classList.add('hidden'), 700);
+                soundEngine.start();
+            });
+
+            document.getElementById('btn-start-guided').addEventListener('click', () => {
+                const overlay = document.getElementById('welcome-overlay');
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => overlay.classList.add('hidden'), 700);
+                soundEngine.start();
+                setGuidedMode(true);
+                teleportToExhibit(0);
+            });
+
+            // Audio controls
+            document.getElementById('btn-toggle-audio').addEventListener('click', () => {
+                soundEngine.toggle();
+            });
+            document.getElementById('audio-mode-select').addEventListener('change', (e) => {
+                soundEngine.setMode(e.target.value);
+                if (!soundEngine.isPlaying) soundEngine.start();
+            });
+
+            // HUD buttons
+            document.getElementById('btn-toggle-guided').addEventListener('click', () => {
+                setGuidedMode(!isGuidedMode);
+                if (isGuidedMode) teleportToExhibit(currentExhibitIndex);
+            });
+
+            document.getElementById('btn-toggle-map').addEventListener('click', () => {
+                document.getElementById('map-modal').classList.remove('hidden');
+            });
+            document.getElementById('btn-close-map').addEventListener('click', () => {
+                document.getElementById('map-modal').classList.add('hidden');
+            });
+
+            document.getElementById('btn-toggle-opponents').addEventListener('click', () => {
+                document.getElementById('opponents-modal').classList.remove('hidden');
+                if (matchDatabase) renderOpponentDetails();
+            });
+            document.getElementById('btn-close-opponents').addEventListener('click', () => {
+                document.getElementById('opponents-modal').classList.add('hidden');
+            });
+            document.getElementById('opponents-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'opponents-modal') document.getElementById('opponents-modal').classList.add('hidden');
+            });
+            document.getElementById('opponent-search').addEventListener('input', renderOpponentList);
+
+            document.getElementById('btn-toggle-help').addEventListener('click', () => {
+                document.getElementById('help-modal').classList.remove('hidden');
+            });
+            document.getElementById('btn-close-help').addEventListener('click', () => {
+                document.getElementById('help-modal').classList.add('hidden');
+            });
+            document.getElementById('btn-confirm-help').addEventListener('click', () => {
+                document.getElementById('help-modal').classList.add('hidden');
+            });
+
+            // Barre visite guidée
+            document.getElementById('btn-guided-prev').addEventListener('click', () => {
+                teleportToExhibit((currentExhibitIndex - 1 + EXHIBITS_DATA.length) % EXHIBITS_DATA.length);
+            });
+            document.getElementById('btn-guided-next').addEventListener('click', () => {
+                teleportToExhibit((currentExhibitIndex + 1) % EXHIBITS_DATA.length);
+            });
+            document.getElementById('btn-guided-open').addEventListener('click', () => {
+                openExhibitModal(currentExhibitIndex);
+            });
+
+            // Modale Fiche Historique
+            document.getElementById('btn-close-modal').addEventListener('click', closeExhibitModal);
+            document.getElementById('exhibit-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'exhibit-modal') closeExhibitModal();
+            });
+            document.getElementById('btn-modal-prev').addEventListener('click', () => {
+                openExhibitModal((currentExhibitIndex - 1 + EXHIBITS_DATA.length) % EXHIBITS_DATA.length);
+            });
+            document.getElementById('btn-modal-next').addEventListener('click', () => {
+                openExhibitModal((currentExhibitIndex + 1) % EXHIBITS_DATA.length);
+            });
+            document.getElementById('btn-modal-teleport').addEventListener('click', () => {
+                closeExhibitModal();
+                teleportToExhibit(currentExhibitIndex);
+            });
+
+            // Importation d'une photo personnelle directement dans le cadre 3D sélectionné
+            document.getElementById('input-custom-photo').addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (evt) {
+                    const dataUrl = evt.target.result;
+                    const ex = EXHIBITS_DATA[currentExhibitIndex];
+                    ex.previewDataUrl = dataUrl;
+                    document.getElementById('modal-preview-img').src = dataUrl;
+
+                    // Mise à jour de la texture 3D sur le mur du musée
+                    const mat = exhibitMaterials[ex.id];
+                    if (mat) {
+                        const img = new Image();
+                        img.onload = function () {
+                            const newTex = new THREE.Texture(img);
+                            newTex.needsUpdate = true;
+                            newTex.encoding = THREE.sRGBEncoding;
+                            mat.map = newTex;
+                            mat.needsUpdate = true;
+                        };
+                        img.src = dataUrl;
+                    }
+                    soundEngine.playClickChime();
+                };
+                reader.readAsDataURL(file);
+                e.target.value = '';
+            });
+
+            // Clavier
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeExhibitModal();
+                    document.getElementById('map-modal').classList.add('hidden');
+                    document.getElementById('opponents-modal').classList.add('hidden');
+                    document.getElementById('help-modal').classList.add('hidden');
+                    return;
+                }
+                if (isModalOpen) return;
+                player.targetPos = null;
+                const k = e.key.toLowerCase();
+                if (k === 'z' || k === 'w' || e.key === 'ArrowUp') keys.forward = true;
+                if (k === 's' || e.key === 'ArrowDown') keys.backward = true;
+                if (k === 'q' || k === 'a' || e.key === 'ArrowLeft') keys.left = true;
+                if (k === 'd' || e.key === 'ArrowRight') keys.right = true;
+            });
+
+            window.addEventListener('keyup', (e) => {
+                const k = e.key.toLowerCase();
+                if (k === 'z' || k === 'w' || e.key === 'ArrowUp') keys.forward = false;
+                if (k === 's' || e.key === 'ArrowDown') keys.backward = false;
+                if (k === 'q' || k === 'a' || e.key === 'ArrowLeft') keys.left = false;
+                if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
+            });
+
+            // Boutons directionnels tactiles
+            document.querySelectorAll('.move-btn').forEach(btn => {
+                const dir = btn.dataset.move;
+                const startMove = (e) => { e.preventDefault(); player.targetPos = null; keys[dir] = true; };
+                const endMove = (e) => { e.preventDefault(); keys[dir] = false; };
+                btn.addEventListener('mousedown', startMove);
+                btn.addEventListener('mouseup', endMove);
+                btn.addEventListener('mouseleave', endMove);
+                btn.addEventListener('touchstart', startMove, { passive: false });
+                btn.addEventListener('touchend', endMove);
+            });
+
+            // Souris & Tactile sur le Canvas 3D
+            const canvasEl = document.getElementById('canvas-container');
+            canvasEl.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                dragDistance = 0;
+                prevPointer = { x: e.clientX, y: e.clientY };
+                player.targetYaw = null;
+                player.targetPitch = null;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+                pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+                const tooltip = document.getElementById('hover-tooltip');
+                tooltip.style.left = `${e.clientX}px`;
+                tooltip.style.top = `${e.clientY}px`;
+
+                if (isDragging && !isModalOpen) {
+                    const dx = e.clientX - prevPointer.x;
+                    const dy = e.clientY - prevPointer.y;
+                    dragDistance += Math.hypot(dx, dy);
+                    player.yaw -= dx * 0.0042;
+                    player.pitch = Math.max(-0.65, Math.min(0.65, player.pitch - dy * 0.0035));
+                    prevPointer = { x: e.clientX, y: e.clientY };
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (isDragging && dragDistance < 6 && !isModalOpen && hoveredExhibit) {
+                    openExhibitModal(hoveredExhibit.exhibitIndex);
+                }
+                isDragging = false;
+            });
+
+            canvasEl.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    const t = e.touches[0];
+                    isDragging = true;
+                    dragDistance = 0;
+                    prevPointer = { x: t.clientX, y: t.clientY };
+                    pointerNDC.x = (t.clientX / window.innerWidth) * 2 - 1;
+                    pointerNDC.y = -(t.clientY / window.innerHeight) * 2 + 1;
+                    player.targetYaw = null;
+                    player.targetPitch = null;
+                }
+            }, { passive: true });
+
+            canvasEl.addEventListener('touchmove', (e) => {
+                if (isDragging && e.touches.length === 1 && !isModalOpen) {
+                    const t = e.touches[0];
+                    const dx = t.clientX - prevPointer.x;
+                    const dy = t.clientY - prevPointer.y;
+                    dragDistance += Math.hypot(dx, dy);
+                    player.yaw -= dx * 0.005;
+                    player.pitch = Math.max(-0.65, Math.min(0.65, player.pitch - dy * 0.004));
+                    prevPointer = { x: t.clientX, y: t.clientY };
+                }
+            }, { passive: true });
+
+            canvasEl.addEventListener('touchend', () => {
+                if (isDragging && dragDistance < 10 && !isModalOpen) {
+                    checkRaycasterHover();
+                    if (hoveredExhibit) openExhibitModal(hoveredExhibit.exhibitIndex);
+                }
+                isDragging = false;
+            });
+        }
+
+        function updateRoomHUD() {
+            const sp = MUSEUM_SPACES[currentRoomIndex];
+            document.getElementById('hud-room-number').textContent = `${sp.code} / 07`;
+            document.getElementById('hud-room-years').textContent = sp.years;
+            document.getElementById('hud-room-title').textContent = sp.title;
+
+            document.querySelectorAll('.room-pill').forEach((btn, idx) => {
+                if (idx === currentRoomIndex) {
+                    btn.className = 'room-pill px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer bg-atlas-ink text-atlas-sand shadow-sm';
+                } else {
+                    btn.className = 'room-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer text-stone-700 hover:bg-white/80';
+                }
+            });
+        }
+
+        function setGuidedMode(active) {
+            isGuidedMode = active;
+            const bar = document.getElementById('guided-bar');
+            const btn = document.getElementById('btn-toggle-guided');
+            if (active) {
+                bar.classList.remove('hidden');
+                btn.classList.add('ring-2', 'ring-atlas-emerald');
+                updateGuidedBar();
+            } else {
+                bar.classList.add('hidden');
+                btn.classList.remove('ring-2', 'ring-atlas-emerald');
+            }
+        }
+
+        function updateGuidedBar() {
+            const ex = EXHIBITS_DATA[currentExhibitIndex];
+            document.getElementById('guided-step-counter').textContent = `Étape ${currentExhibitIndex + 1} sur ${EXHIBITS_DATA.length} • ${MUSEUM_SPACES[ex.roomId].shortName}`;
+            document.getElementById('guided-step-title').textContent = ex.title;
+        }
+
+        function openExhibitModal(index) {
+            currentExhibitIndex = index;
+            updateGuidedBar();
+            soundEngine.playClickChime();
+
+            const ex = EXHIBITS_DATA[index];
+            const sp = MUSEUM_SPACES[ex.roomId];
+
+            document.getElementById('modal-room-badge').textContent = `${sp.code} • ${sp.shortName}`;
+            document.getElementById('modal-category-badge').textContent = ex.category;
+            document.getElementById('modal-year-badge').textContent = ex.year;
+            document.getElementById('modal-title').textContent = ex.title;
+            document.getElementById('modal-subtitle').textContent = ex.subtitle;
+            document.getElementById('modal-description').textContent = ex.description;
+            document.getElementById('modal-anecdote').textContent = ex.anecdote;
+            document.getElementById('modal-preview-img').src = ex.previewDataUrl;
+
+            document.getElementById('modal-stats').innerHTML = ex.stats.map(st => `
+                <div class="bg-white/85 rounded-2xl p-3 border border-atlas-brass/30">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-stone-500">${st.label}</div>
+                    <div class="font-serif text-sm sm:text-base font-bold text-atlas-ink mt-0.5">${st.value}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('modal-figures').innerHTML = ex.figures.map(fig => `
+                <span class="px-2.5 py-1 rounded-xl bg-atlas-emerald/10 border border-atlas-emerald/25 text-xs font-semibold text-atlas-ink">
+                    ${fig}
+                </span>
+            `).join('');
+
+            document.getElementById('exhibit-modal').classList.remove('hidden');
+            isModalOpen = true;
+            keys.forward = keys.backward = keys.left = keys.right = false;
+        }
+
+        function showWebGLFallback() {
+            const catalog = document.getElementById('fallback-catalog');
+            const list = document.getElementById('fallback-exhibits');
+            const closeModal = document.getElementById('btn-close-modal');
+            const modal = document.getElementById('exhibit-modal');
+            const teleportButton = document.getElementById('btn-modal-teleport');
+
+            for (const [index, exhibit] of EXHIBITS_DATA.entries()) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'fallback-card';
+                const year = document.createElement('span');
+                year.textContent = `${exhibit.category} · ${exhibit.year}`;
+                const title = document.createElement('strong');
+                title.textContent = exhibit.title;
+                button.append(year, title);
+                button.addEventListener('click', () => {
+                    if (!exhibit.previewDataUrl) exhibit.previewDataUrl = generateExhibitVisual(exhibit).dataUrl;
+                    openExhibitModal(index);
+                });
+                list.appendChild(button);
+            }
+
+            teleportButton.hidden = true;
+            closeModal.addEventListener('click', closeExhibitModal);
+            document.getElementById('btn-modal-prev').addEventListener('click', () => {
+                const index = (currentExhibitIndex - 1 + EXHIBITS_DATA.length) % EXHIBITS_DATA.length;
+                if (!EXHIBITS_DATA[index].previewDataUrl) EXHIBITS_DATA[index].previewDataUrl = generateExhibitVisual(EXHIBITS_DATA[index]).dataUrl;
+                openExhibitModal(index);
+            });
+            document.getElementById('btn-modal-next').addEventListener('click', () => {
+                const index = (currentExhibitIndex + 1) % EXHIBITS_DATA.length;
+                if (!EXHIBITS_DATA[index].previewDataUrl) EXHIBITS_DATA[index].previewDataUrl = generateExhibitVisual(EXHIBITS_DATA[index]).dataUrl;
+                openExhibitModal(index);
+            });
+            modal.addEventListener('click', event => {
+                if (event.target === modal) closeExhibitModal();
+            });
+            catalog.hidden = false;
+        }
+
+        function closeExhibitModal() {
+            document.getElementById('exhibit-modal').classList.add('hidden');
+            isModalOpen = false;
+        }
+
+        /**
+         * ============================================================================
+         * 8. RAYCASTING & BOUCLE D'ANIMATION 3D
+         * ============================================================================
+         */
+        function checkRaycasterHover() {
+            if (isModalOpen) {
+                document.getElementById('hover-tooltip').classList.add('opacity-0');
+                return;
+            }
+
+            raycaster.setFromCamera(pointerNDC, camera);
+            const intersects = raycaster.intersectObjects(interactiveMeshes, false);
+
+            const tooltip = document.getElementById('hover-tooltip');
+            const reticleDot = document.getElementById('reticle-dot');
+            const container = document.getElementById('canvas-container');
+
+            if (intersects.length > 0 && intersects[0].distance < 24) {
+                const hitData = intersects[0].object.userData;
+                hoveredExhibit = hitData;
+                document.getElementById('tooltip-era').textContent = `${hitData.exhibit.category} • ${hitData.exhibit.year}`;
+                document.getElementById('tooltip-title').textContent = hitData.exhibit.title;
+                tooltip.classList.remove('opacity-0');
+                reticleDot.classList.add('bg-atlas-brass', 'scale-150');
+                if (!isDragging) container.style.cursor = 'pointer';
+            } else {
+                hoveredExhibit = null;
+                tooltip.classList.add('opacity-0');
+                reticleDot.classList.remove('bg-atlas-brass', 'scale-150');
+                if (!isDragging) container.style.cursor = 'grab';
+            }
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        const clock = new THREE.Clock();
+
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+            const delta = Math.min(clock.getDelta(), 0.1);
+            const elapsed = clock.getElapsedTime();
+
+            updateNavigation(delta);
+            checkRaycasterHover();
+
+            // Lévitation et rotation douce des trophées et monuments en vitrine
+            animatedArtifacts.forEach((art, idx) => {
+                art.rotation.y = elapsed * 0.75 + idx;
+                art.position.y = 1.92 + Math.sin(elapsed * 2.2 + idx) * 0.04;
+            });
+
+            // Léger balancement aérien des bannières de slogans
+            animatedBanners.forEach((banner, idx) => {
+                banner.position.y = 5.75 + Math.sin(elapsed * 1.4 + idx) * 0.035;
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            try {
+                initThreeScene();
+                initUI();
+                animateLoop();
+            } catch (err) {
+                console.error("Erreur d'initialisation du musée 3D :", err);
+                document.getElementById('webgl-error').hidden = false;
+                document.getElementById('btn-enter-museum').disabled = true;
+                document.getElementById('btn-start-guided').disabled = true;
+                showWebGLFallback();
+            }
+        };
+    </script>
+</body>
+</html>
